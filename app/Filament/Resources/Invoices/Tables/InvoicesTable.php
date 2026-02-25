@@ -7,7 +7,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
@@ -17,60 +19,70 @@ class InvoicesTable
     {
         return $table
             ->columns([
-                TextColumn::make('uuid')
-                    ->label('UUID')
-                    ->searchable(),
-                TextColumn::make('client.name')
-                    ->searchable(),
                 TextColumn::make('invoice_number')
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable()
+                    ->label('Invoice #')
+                    ->weight('bold'),
+
+                TextColumn::make('client.name')
+                    ->searchable()
+                    ->sortable()
+                    ->label('Client'),
+
+                TextColumn::make('status')
+                    ->badge()
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'draft' => 'Draft',
+                        'sent' => 'Sent',
+                        'paid' => 'Paid',
+                        'cancelled' => 'Cancelled',
+                        default => $state,
+                    })
+                    ->color(fn(string $state): string => match ($state) {
+                        'draft' => 'gray',
+                        'sent' => 'info',
+                        'paid' => 'success',
+                        'cancelled' => 'danger',
+                        default => 'primary',
+                    }),
+
+                TextColumn::make('total_amount')
+                    ->money('SAR') // Will use currency_code later
+                    ->sortable()
+                    ->label('Total'),
+
                 TextColumn::make('issue_date')
                     ->date()
-                    ->sortable(),
+                    ->sortable()
+                    ->label('Issue Date'),
+
                 TextColumn::make('due_date')
                     ->date()
-                    ->sortable(),
-                TextColumn::make('status')
-                    ->badge(),
-                TextColumn::make('currency_code')
-                    ->searchable(),
-                TextColumn::make('sub_total')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('tax_rate')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('tax_amount')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('total_amount')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Due Date'),
             ])
             ->filters([
-                TrashedFilter::make(),
+                SelectFilter::make('status')
+                    ->options([
+                        'draft' => 'Draft',
+                        'sent' => 'Sent',
+                        'paid' => 'Paid',
+                        'cancelled' => 'Cancelled',
+                    ]),
+                SelectFilter::make('client_id')
+                    ->relationship('client', 'name')
+                    ->label('Client'),
             ])
             ->recordActions([
+                ViewAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 }
