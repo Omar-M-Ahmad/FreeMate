@@ -17,6 +17,11 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // Custom additions for FreeMate
+            $table->string('timezone')->default('Asia/Riyadh');
+            $table->string('locale', 5)->default('ar'); // UI Language preference
+            
             $table->rememberToken();
             $table->timestamps();
         });
