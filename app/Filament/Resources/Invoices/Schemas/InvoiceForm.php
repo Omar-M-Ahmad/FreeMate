@@ -17,9 +17,11 @@ class InvoiceForm
     {
         return $schema
             ->components([
-                Grid::make(3)
+
+                // 1. Header Section: Invoice Details
+                Section::make('Invoice Details')
                     ->schema([
-                        Section::make('Client & Details')
+                        Grid::make(3)
                             ->schema([
                                 Select::make('client_id')
                                     ->label('Client')
@@ -27,13 +29,12 @@ class InvoiceForm
                                     ->searchable()
                                     ->preload()
                                     ->required()
-                                    ->columnSpanFull(),
+                                    ->columnSpan(2),
 
                                 TextInput::make('invoice_number')
                                     ->default('INV-' . date('Y') . '-' . str_pad(random_int(1, 9999), 4, '0', STR_PAD_LEFT))
                                     ->required()
-                                    ->readOnly()
-                                    ->columnSpan(1),
+                                    ->readOnly(),
 
                                 Select::make('status')
                                     ->options([
@@ -43,14 +44,8 @@ class InvoiceForm
                                         'cancelled' => 'Cancelled',
                                     ])
                                     ->default('draft')
-                                    ->required()
-                                    ->columnSpan(1),
-                            ])
-                            ->columns(2)
-                            ->columnSpan(2),
+                                    ->required(),
 
-                        Section::make('Dates')
-                            ->schema([
                                 DatePicker::make('issue_date')
                                     ->default(now())
                                     ->required(),
@@ -58,89 +53,96 @@ class InvoiceForm
                                 DatePicker::make('due_date')
                                     ->default(now()->addDays(30))
                                     ->required(),
-                            ])
-                            ->columnSpan(1),
-                    ]),
-
-                Section::make('Invoice Items')
-                    ->schema([
-                        Repeater::make('items')
-                            ->relationship()
-                            ->schema([
-                                Textarea::make('description')
-                                    ->rows(1)
-                                    ->required()
-                                    ->columnSpan(6),
-
-                                TextInput::make('quantity')
-                                    ->numeric()
-                                    ->default(1)
-                                    ->required()
-                                    ->live(debounce: 300)
-                                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                        $set('total', (float)$get('quantity') * (float)$get('unit_price'));
-                                    })
-                                    ->columnSpan(2),
-
-                                TextInput::make('unit_price')
-                                    ->numeric()
-                                    ->required()
-                                    ->live(debounce: 300)
-                                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                        $set('total', (float)$get('quantity') * (float)$get('unit_price'));
-                                    })
-                                    ->columnSpan(2),
-
-                                TextInput::make('total')
-                                    ->numeric()
-                                    ->readOnly()
-                                    ->columnSpan(2),
-                            ])
-                            ->columns(12)
-                            // This listener updates the main totals when items change
-                            ->live()
-                            ->afterStateUpdated(function ($state, callable $set) {
-                                self::calculateTotals($state, $set);
-                            })
-                            ->addActionLabel('Add Item'),
-                    ]),
-
-                Section::make('Totals & Notes')
-                    ->schema([
-                        Grid::make(3)
-                            ->schema([
-                                TextInput::make('sub_total')
-                                    ->label('Sub Total')
-                                    ->numeric()
-                                    ->readOnly()
-                                    ->dehydrated(false) // Don't save, we calculate in DB
-                                    ->default(0),
-
-                                TextInput::make('tax_amount')
-                                    ->label('VAT (15%)')
-                                    ->numeric()
-                                    ->readOnly()
-                                    ->dehydrated(false)
-                                    ->default(0),
-
-                                TextInput::make('total_amount')
-                                    ->label('Grand Total')
-                                    ->numeric()
-                                    ->readOnly()
-                                    ->dehydrated(false)
-                                    ->default(0),
                             ]),
+                    ])
+                    ->columns(1)
+                    ->collapsible(), // Makes it collapsible to save space
 
-                        Textarea::make('notes')
-                            ->rows(2)
-                            ->columnSpanFull(),
-                    ]),
+                // 2. Main Content Grid: Split into Items (Left) and Summary (Right)
+                Grid::make(3) // Create a grid with 3 columns
+                    ->schema([
+
+                        // Left Side: Invoice Items (Takes 2 out of 3 columns = 66% width)
+                        Section::make('Invoice Items')
+                            ->schema([
+                                Repeater::make('items')
+                                    ->relationship()
+                                    ->schema([
+                                        Textarea::make('description')
+                                            ->rows(1)
+                                            ->required()
+                                            ->columnSpan(6),
+
+                                        TextInput::make('quantity')
+                                            ->numeric()
+                                            ->default(1)
+                                            ->required()
+                                            ->live(debounce: 300)
+                                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                                $set('total', (float)$get('quantity') * (float)$get('unit_price'));
+                                            })
+                                            ->columnSpan(2),
+
+                                        TextInput::make('unit_price')
+                                            ->numeric()
+                                            ->required()
+                                            ->live(debounce: 300)
+                                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                                $set('total', (float)$get('quantity') * (float)$get('unit_price'));
+                                            })
+                                            ->columnSpan(2),
+
+                                        TextInput::make('total')
+                                            ->numeric()
+                                            ->readOnly()
+                                            ->columnSpan(2),
+                                    ])
+                                    ->columns(12)
+                                    ->live()
+                                    ->afterStateUpdated(fn($state, callable $set) => self::calculateTotals($state, $set))
+                                    ->addActionLabel('Add Item'),
+                            ])
+                            ->columnSpan(2), // Takes 2 columns width
+
+                        // Right Side: Summary (Takes 1 out of 3 columns = 33% width)
+                        Section::make('Summary')
+                            ->schema([
+                                Grid::make(1)
+                                    ->schema([
+                                        TextInput::make('sub_total')
+                                            ->label('Sub Total')
+                                            ->numeric()
+                                            ->readOnly()
+                                            ->dehydrated(false)
+                                            ->default(0),
+
+                                        TextInput::make('tax_amount')
+                                            ->label('VAT (15%)')
+                                            ->numeric()
+                                            ->readOnly()
+                                            ->dehydrated(false)
+                                            ->default(0),
+
+                                        TextInput::make('total_amount')
+                                            ->label('Grand Total')
+                                            ->numeric()
+                                            ->readOnly()
+                                            ->dehydrated(false)
+                                            ->default(0)
+                                            ->extraAttributes(['class' => 'font-bold text-lg border-t-2 border-gray-200 pt-2']),
+
+                                        Textarea::make('notes')
+                                            ->rows(3)
+                                            ->columnSpanFull()
+                                            ->placeholder('Notes (visible on invoice)...'),
+                                    ]),
+                            ])
+                            ->columnSpan(1), // Takes 1 column width
+
+                    ])->columnSpanFull(), // Ensure the grid takes full width of the form
             ]);
     }
 
-    /**
-     * Helper function to calculate totals
-     */
     protected static function calculateTotals($items, callable $set): void
     {
         $subTotal = 0;
