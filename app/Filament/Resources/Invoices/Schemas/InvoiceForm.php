@@ -18,10 +18,10 @@ class InvoiceForm
         return $schema
             ->components([
 
-                // 1. Header Section: Invoice Details
+                // 1. Header Section: Invoice Details & Dates
                 Section::make('Invoice Details')
                     ->schema([
-                        Grid::make(3)
+                        Grid::make(2)
                             ->schema([
                                 Select::make('client_id')
                                     ->label('Client')
@@ -45,7 +45,15 @@ class InvoiceForm
                                     ])
                                     ->default('draft')
                                     ->required(),
+                            ]),
+                    ])
+                    ->columns(1)
+                    ->collapsible(), // Makes it collapsible to save space
 
+                Section::make('Dates')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
                                 DatePicker::make('issue_date')
                                     ->default(now())
                                     ->required(),

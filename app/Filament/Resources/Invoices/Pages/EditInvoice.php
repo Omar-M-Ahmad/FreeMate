@@ -20,8 +20,15 @@ class EditInvoice extends EditRecord
                 ->label('Preview Invoice')
                 ->icon('heroicon-o-eye')
                 ->color('info')
-                ->url(fn () => route('invoices.preview', $this->record))
+                ->url(fn() => route('invoices.preview', $this->record))
                 ->openUrlInNewTab(), // Opens in new tab for printing
+
+            Action::make('download_pdf')
+                ->label('Download PDF')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('success')
+                ->url(fn () => route('invoices.download', $this->record)) // Ensure this route exists
+                ->openUrlInNewTab(), // Opens in new tab to trigger download
                 
             DeleteAction::make(),
         ];
