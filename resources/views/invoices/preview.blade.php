@@ -5,187 +5,171 @@
     <meta charset="UTF-8">
     <title>Invoice #{{ $invoice->invoice_number }}</title>
     <style>
-        /*
-           mPDF Config: We use DejaVu Sans which supports Arabic out of the box.
-           You can add custom fonts later, but this ensures it works immediately.
-        */
+        /* Font Settings: DejaVu Sans supports Arabic perfectly in PDF */
         body {
             font-family: 'dejavu sans', sans-serif;
-            font-size: 10pt;
+            font-size: 11pt;
             margin: 0;
             padding: 0;
-            color: #333;
-            line-height: 1.5;
+            background-color: #f8fafc;
+            color: #334155;
         }
 
-        /* Page Setup */
+        /* A4 Page Setup */
         @page {
             sheet-size: A4;
-            margin: 15mm 15mm 20mm 15mm;
-            /* Top Right Bottom Left */
+            margin: 0;
+            /* We handle margins in container for full bleed header */
         }
 
-        /* Layout Container */
         .container {
             width: 100%;
+            background: white;
+            height: 100%;
         }
 
-        /* Header */
+        /* 1. Header Design (Purple Gradient Feel) */
         .header {
-            background-color: #4f46e5;
+            background-color: #5b21b6;
+            /* Deep Purple */
             color: white;
-            padding: 25px 30px;
+            padding: 25px 40px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            border-radius: 0 0 10px 10px;
         }
 
         .header h1 {
             margin: 0;
-            font-size: 24pt;
+            font-size: 22pt;
             font-weight: 700;
+            letter-spacing: -0.5px;
         }
 
-        .header .sub-text {
+        .header .tagline {
             opacity: 0.8;
-            font-size: 10pt;
-            margin-top: 5px;
+            font-size: 9pt;
+            margin-top: 2px;
         }
 
         .invoice-meta {
             text-align: {{ $isRtl ? 'left' : 'right' }};
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px 15px;
-            border-radius: 8px;
         }
 
         .invoice-meta h2 {
             margin: 0 0 5px 0;
-            font-size: 14pt;
+            font-size: 16pt;
         }
 
-        .badge {
+        .status-badge {
             display: inline-block;
-            padding: 3px 10px;
-            background: #10b981;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
             border-radius: 20px;
             font-size: 9pt;
             font-weight: bold;
-            margin-bottom: 5px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
         }
 
-        /* Content Body */
+        /* 2. Content Body */
         .content {
-            padding: 30px 0;
+            padding: 30px 40px;
         }
 
-        /* Info Grid (Bill To / Payment Details) */
+        /* Client Info Grid */
         .info-grid {
             display: flex;
             justify-content: space-between;
             margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #eee;
         }
 
         .info-box h3 {
             font-size: 9pt;
-            color: #888;
-            margin-bottom: 8px;
+            color: #94a3b8;
+            margin-bottom: 6px;
             text-transform: uppercase;
+            font-weight: bold;
         }
 
-        .info-box p {
-            margin: 3px 0;
-            font-size: 11pt;
+        .client-name {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 2px;
         }
 
-        /* Table Design */
+        .small-text {
+            font-size: 10pt;
+            color: #64748b;
+            margin: 2px 0;
+        }
+
+        /* 3. Table Design (Compact) */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
         th {
-            background: #f8fafc;
-            padding: 12px;
+            background: #f1f5f9;
+            padding: 10px;
             text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: bold;
-            color: #555;
+            color: #475569;
             border-bottom: 2px solid #e2e8f0;
             font-size: 10pt;
         }
 
         td {
-            padding: 12px;
+            padding: 10px;
             border-bottom: 1px solid #f1f5f9;
             font-size: 10pt;
         }
 
-        /* Totals Section */
-        .totals-container {
-            width: 55%;
+        .item-desc {
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .item-num {
+            color: #64748b;
+        }
+
+        /* 4. Totals Design (Clean) */
+        .totals-section {
+            width: 50%;
             margin-{{ $isRtl ? 'left' : 'right' }}: auto;
         }
 
         .totals-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0;
+            padding: 8px 0;
             border-bottom: 1px solid #f1f5f9;
         }
 
-        .totals-label {
-            color: #666;
-        }
-
-        .totals-value {
-            font-weight: 600;
-        }
-
-        .grand-total-row {
-            background: #4f46e5;
+        .grand-total-box {
+            background: #5b21b6;
             color: white;
             margin-top: 10px;
-            padding: 15px;
-            border-radius: 8px;
+            padding: 12px;
+            border-radius: 6px;
             display: flex;
             justify-content: space-between;
             font-size: 14pt;
-            font-weight: 700;
-        }
-
-        /* Notes & Footer */
-        .notes-box {
-            margin-top: 30px;
-            background: #fffbeb;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid #fcd34d;
-        }
-
-        .notes-title {
             font-weight: bold;
-            color: #92400e;
-            font-size: 10pt;
-            margin-bottom: 5px;
         }
 
-        .notes-text {
-            color: #78350f;
-            font-size: 10pt;
-            margin: 0;
-        }
-
+        /* 5. Footer */
         .footer {
-            margin-top: 40px;
+            padding: 20px 40px;
             text-align: center;
-            color: #aaa;
+            color: #cbd5e1;
             font-size: 9pt;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 20px;
         }
     </style>
 </head>
@@ -196,56 +180,60 @@
         <div class="header">
             <div>
                 <h1>FreeMate</h1>
-                <div class="sub-text">{{ $isRtl ? 'نظام الفوترة الاحترافي' : 'Professional Invoicing' }}</div>
+                <div class="tagline">{{ $isRtl ? 'نظام الفوترة الذكي' : 'Smart Invoicing Platform' }}</div>
             </div>
             <div class="invoice-meta">
-                <h2>{{ $isRtl ? 'فاتورة ضريبية' : 'Tax Invoice' }}</h2>
-                <div class="badge">{{ strtoupper($invoice->status) }}</div>
-                <div style="margin-top:5px;"># {{ $invoice->invoice_number }}</div>
-                <div>{{ $invoice->issue_date->format('d M Y') }}</div>
+                <h2>{{ $isRtl ? 'فاتورة ضريبية' : 'TAX INVOICE' }}</h2>
+                <div class="status-badge">{{ strtoupper($invoice->status) }}</div>
+                <div style="font-size: 10pt; opacity: 0.9;">
+                    <span># {{ $invoice->invoice_number }}</span><br>
+                    <span>{{ $invoice->issue_date->format('d F Y') }}</span>
+                </div>
             </div>
         </div>
 
         <!-- Content -->
         <div class="content">
-            <!-- Client & Dates Info -->
             <div class="info-grid">
                 <div class="info-box">
                     <h3>{{ $isRtl ? 'فاتورة إلى' : 'Bill To' }}</h3>
-                    <p style="font-size: 13pt; font-weight: bold; color: #111;">{{ $invoice->client->name }}</p>
+                    <div class="client-name">{{ $invoice->client->name }}</div>
                     @if ($invoice->client->company_name)
-                        <p>{{ $invoice->client->company_name }}</p>
+                        <div class="small-text">{{ $invoice->client->company_name }}</div>
                     @endif
-                    @if ($invoice->client->tax_number)
-                        <p style="color: #666;">{{ $isRtl ? 'الرقم الضريبي:' : 'VAT No:' }}
-                            {{ $invoice->client->tax_number }}</p>
-                    @endif
+                    <div class="small-text" style="margin-top: 5px;">
+                        {{ $isRtl ? 'الرقم الضريبي:' : 'VAT ID:' }} {{ $invoice->client->tax_number ?? 'N/A' }}
+                    </div>
                 </div>
                 <div class="info-box" style="text-align: {{ $isRtl ? 'left' : 'right' }};">
                     <h3>{{ $isRtl ? 'تفاصيل الدفع' : 'Details' }}</h3>
-                    <p>{{ $isRtl ? 'تاريخ الاستحقاق:' : 'Due Date:' }}
-                        <strong>{{ $invoice->due_date->format('d M Y') }}</strong>
-                    </p>
-                    <p>{{ $isRtl ? 'العملة:' : 'Currency:' }} <strong>{{ $invoice->currency_code }}</strong></p>
+                    <div class="small-text">
+                        <strong>{{ $isRtl ? 'تاريخ الاستحقاق:' : 'Due Date:' }}</strong>
+                        {{ $invoice->due_date->format('d M Y') }}
+                    </div>
+                    <div class="small-text">
+                        <strong>{{ $isRtl ? 'العملة:' : 'Currency:' }}</strong>
+                        {{ $invoice->currency_code }}
+                    </div>
                 </div>
             </div>
 
-            <!-- Items Table -->
+            <!-- Table -->
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 45%;">{{ $isRtl ? 'الوصف' : 'Description' }}</th>
-                        <th style="width: 15%;">{{ $isRtl ? 'الكمية' : 'Qty' }}</th>
-                        <th style="width: 20%;">{{ $isRtl ? 'السعر' : 'Price' }}</th>
-                        <th style="width: 20%;">{{ $isRtl ? 'الإجمالي' : 'Total' }}</th>
+                        <th style="width: 50%;">{{ $isRtl ? 'الوصف' : 'Description' }}</th>
+                        <th>{{ $isRtl ? 'الكمية' : 'Qty' }}</th>
+                        <th>{{ $isRtl ? 'السعر' : 'Price' }}</th>
+                        <th>{{ $isRtl ? 'الإجمالي' : 'Total' }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($invoice->items as $item)
                         <tr>
-                            <td>{{ $item->description }}</td>
-                            <td>{{ $item->quantity }}</td>
-                            <td>{{ number_format($item->unit_price, 2) }}</td>
+                            <td class="item-desc">{{ $item->description }}</td>
+                            <td class="item-num">{{ $item->quantity }}</td>
+                            <td class="item-num">{{ number_format($item->unit_price, 2) }}</td>
                             <td style="font-weight: 600;">{{ number_format($item->total, 2) }}</td>
                         </tr>
                     @endforeach
@@ -253,31 +241,32 @@
             </table>
 
             <!-- Totals -->
-            <div class="totals-container">
+            <div class="totals-section">
                 <div class="totals-row">
-                    <span class="totals-label">{{ $isRtl ? 'المجموع الفرعي' : 'Sub Total' }}</span>
-                    <span class="totals-value">{{ number_format($invoice->sub_total, 2) }}</span>
+                    <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sub Total' }}</span>
+                    <span>{{ number_format($invoice->sub_total, 2) }}</span>
                 </div>
                 <div class="totals-row">
-                    <span class="totals-label">{{ $isRtl ? 'الضريبة (15%)' : 'VAT (15%)' }}</span>
-                    <span class="totals-value">{{ number_format($invoice->tax_amount, 2) }}</span>
+                    <span>{{ $isRtl ? 'الضريبة (15%)' : 'VAT (15%)' }}</span>
+                    <span>{{ number_format($invoice->tax_amount, 2) }}</span>
                 </div>
-                <div class="grand-total-row">
-                    <span>{{ $isRtl ? 'الإجمالي' : 'Grand Total' }}</span>
+                <div class="grand-total-box">
+                    <span>{{ $isRtl ? 'الإجمالي' : 'Total Due' }}</span>
                     <span>{{ number_format($invoice->total_amount, 2) }}</span>
                 </div>
             </div>
 
             @if ($invoice->notes)
-                <div class="notes-box">
-                    <div class="notes-title">{{ $isRtl ? 'ملاحظات' : 'Notes' }}</div>
-                    <p class="notes-text">{{ $invoice->notes }}</p>
+                <div
+                    style="margin-top: 25px; background: #fffbeb; padding: 10px; border-left: 3px solid #f59e0b; font-size: 10pt;">
+                    <strong>{{ $isRtl ? 'ملاحظات:' : 'Notes:' }}</strong> {{ $invoice->notes }}
                 </div>
             @endif
         </div>
 
         <div class="footer">
-            {{ $isRtl ? 'شكراً لتعاملكم معنا - تم الإنشاء عبر FreeMate' : 'Thank you for your business - Generated by FreeMate' }}
+            {{ $isRtl ? 'شكراً لتعاملكم معنا.' : 'Thank you for your business.' }}<br>
+            {{ $isRtl ? 'تم الإنشاء تلقائياً عبر FreeMate' : 'Generated automatically by FreeMate' }}
         </div>
     </div>
 </body>
