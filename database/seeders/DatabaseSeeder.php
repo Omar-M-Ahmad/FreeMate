@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Client;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Create Admin User
+        $this->call(AdminUserSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Create Client User for Portal Testing
+        Client::create([
+            'name' => 'Test Client',
+            'email' => 'client@test.com',
+            'password' => bcrypt('password'), // Password is required for login
+            'currency_code' => 'SAR',
+            'preferred_language' => 'ar',
+            'uuid' => \Illuminate\Support\Str::uuid(),
         ]);
     }
 }

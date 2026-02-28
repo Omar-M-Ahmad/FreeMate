@@ -16,6 +16,10 @@ return new class extends Migration
 
             $table->string('name');
             $table->string('email')->unique();
+
+            $table->string('password')->nullable(); // Password for login
+            $table->rememberToken(); // For "Remember Me"
+            
             $table->string('phone')->nullable();
             $table->string('company_name')->nullable();
             $table->string('tax_number')->nullable();

@@ -19,3 +19,9 @@ Route::get('/invoices/{invoice}/preview', function (Invoice $invoice) {
 // Route for Download (PDF) - We will handle this in Controller next
 Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download'])
     ->name('invoices.download');
+
+// Client Portal Routes (Publicly viewable if UUID is known, or protected)
+Route::get('/portal/invoices/{invoice}/show', function (Invoice $invoice) {
+    $isRtl = $invoice->client->preferred_language === 'ar';
+    return view('invoices.preview', compact('invoice', 'isRtl'));
+})->name('client.invoices.show');

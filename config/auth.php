@@ -40,6 +40,14 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Add this guard for Clients
+        'client' => [
+            'driver' => 'session',
+            'provider' => 'clients',
+        ],
+
+        // ... other guards
     ],
 
     /*
@@ -65,10 +73,13 @@ return [
             'model' => env('AUTH_MODEL', App\Models\User::class),
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        // Add this provider for Clients
+        'clients' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Client::class,
+        ],
+
+        // ... other providers
     ],
 
     /*

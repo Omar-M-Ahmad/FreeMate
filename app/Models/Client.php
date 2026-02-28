@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable; // Change from Model to Authenticatable
+use Illuminate\Notifications\Notifiable; // Add Notifiable for password reset etc.
 
-class Client extends Model
+class Client extends Authenticatable // Extend Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, HasUuid, SoftDeletes;
+    use HasFactory, HasUuid, SoftDeletes, Notifiable; // Add Notifiable
 
     protected $primaryKey = 'uuid';
     public $incrementing = false;
@@ -24,6 +24,7 @@ class Client extends Model
     protected $fillable = [
         'name',
         'email',
+        'password', // Add password
         'phone',
         'company_name',
         'tax_number',
@@ -36,6 +37,16 @@ class Client extends Model
     ];
 
     /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -45,5 +56,10 @@ class Client extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class, 'client_id', 'uuid');
     }
 }
