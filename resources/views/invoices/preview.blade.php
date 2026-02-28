@@ -53,7 +53,13 @@
         }
 
         .invoice-meta {
-            text-align: {{ $isRtl ? 'left' : 'right' }};
+            text-align: {
+                    {
+                    $isRtl ? 'left': 'right'
+                }
+            }
+
+            ;
         }
 
         .invoice-meta h2 {
@@ -115,7 +121,14 @@
         th {
             background: #f1f5f9;
             padding: 10px;
-            text-align: {{ $isRtl ? 'right' : 'left' }};
+
+            text-align: {
+                    {
+                    $isRtl ? 'right': 'left'
+                }
+            }
+
+            ;
             font-weight: bold;
             color: #475569;
             border-bottom: 2px solid #e2e8f0;
@@ -140,7 +153,14 @@
         /* 4. Totals Design (Clean) */
         .totals-section {
             width: 50%;
-            margin-{{ $isRtl ? 'left' : 'right' }}: auto;
+
+            margin- {
+                    {
+                    $isRtl ? 'left': 'right'
+                }
+            }
+
+            : auto;
         }
 
         .totals-row {
@@ -179,8 +199,20 @@
         <!-- Header -->
         <div class="header">
             <div>
-                <h1>FreeMate</h1>
-                <div class="tagline">{{ $isRtl ? 'نظام الفوترة الذكي' : 'Smart Invoicing Platform' }}</div>
+                <div>
+                    @php
+                    $logo = \App\Models\Setting::get('company_logo');
+                    $name = \App\Models\Setting::get('company_name', 'FreeMate');
+                    @endphp
+
+                    @if($logo)
+                    <img src="{{ asset('storage/' . $logo) }}" alt="Logo" style="height: 40px; margin-bottom: 5px;">
+                    @else
+                    <h1>{{ $name }}</h1>
+                    @endif
+
+                    <div class="tagline">{{ \App\Models\Setting::get('company_address', 'Smart Invoicing') }}</div>
+                </div>
             </div>
             <div class="invoice-meta">
                 <h2>{{ $isRtl ? 'فاتورة ضريبية' : 'TAX INVOICE' }}</h2>
@@ -199,7 +231,7 @@
                     <h3>{{ $isRtl ? 'فاتورة إلى' : 'Bill To' }}</h3>
                     <div class="client-name">{{ $invoice->client->name }}</div>
                     @if ($invoice->client->company_name)
-                        <div class="small-text">{{ $invoice->client->company_name }}</div>
+                    <div class="small-text">{{ $invoice->client->company_name }}</div>
                     @endif
                     <div class="small-text" style="margin-top: 5px;">
                         {{ $isRtl ? 'الرقم الضريبي:' : 'VAT ID:' }} {{ $invoice->client->tax_number ?? 'N/A' }}
@@ -230,12 +262,12 @@
                 </thead>
                 <tbody>
                     @foreach ($invoice->items as $item)
-                        <tr>
-                            <td class="item-desc">{{ $item->description }}</td>
-                            <td class="item-num">{{ $item->quantity }}</td>
-                            <td class="item-num">{{ number_format($item->unit_price, 2) }}</td>
-                            <td style="font-weight: 600;">{{ number_format($item->total, 2) }}</td>
-                        </tr>
+                    <tr>
+                        <td class="item-desc">{{ $item->description }}</td>
+                        <td class="item-num">{{ $item->quantity }}</td>
+                        <td class="item-num">{{ number_format($item->unit_price, 2) }}</td>
+                        <td style="font-weight: 600;">{{ number_format($item->total, 2) }}</td>
+                    </tr>
                     @endforeach
                 </tbody>
             </table>
@@ -257,10 +289,10 @@
             </div>
 
             @if ($invoice->notes)
-                <div
-                    style="margin-top: 25px; background: #fffbeb; padding: 10px; border-left: 3px solid #f59e0b; font-size: 10pt;">
-                    <strong>{{ $isRtl ? 'ملاحظات:' : 'Notes:' }}</strong> {{ $invoice->notes }}
-                </div>
+            <div
+                style="margin-top: 25px; background: #fffbeb; padding: 10px; border-left: 3px solid #f59e0b; font-size: 10pt;">
+                <strong>{{ $isRtl ? 'ملاحظات:' : 'Notes:' }}</strong> {{ $invoice->notes }}
+            </div>
             @endif
         </div>
 
