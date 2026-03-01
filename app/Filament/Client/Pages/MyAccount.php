@@ -3,6 +3,7 @@
 namespace App\Filament\Client\Pages;
 
 use BackedEnum;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -11,6 +12,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class MyAccount extends Page implements HasForms
 {
@@ -36,6 +38,27 @@ class MyAccount extends Page implements HasForms
     {
         return $schema
             ->schema([
+                Section::make('Profile Picture')
+                    ->schema([
+                        FileUpload::make('avatar')
+                            ->label('Your Photo')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('clients/avatars')
+                            ->visibility('public')
+                            // Generate a unique filename for the uploaded avatar to prevent overwriting existing files
+                            ->getUploadedFileNameForStorageUsing(function ($file, $record) {
+                                $name = $record->name ?? 'client';
+                                return 'avatar-' . time() . '.' . $file->getClientOriginalExtension();
+                            })
+                            // Delete the old avatar file from storage when a new one is uploaded or when the record is deleted
+                            ->deleteUploadedFileUsing(function ($file) {
+                                Storage::disk('public')->delete($file);
+                            })
+                            ->imageEditor() // Enable image editing features
+                            ->downloadable(), // Allow downloading the uploaded image
+                    ])->collapsible(),
                 Section::make('Personal Information')
                     ->schema([
                         TextInput::make('name')->required(),

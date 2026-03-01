@@ -9,6 +9,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class ClientForm
 {
@@ -35,6 +36,7 @@ class ClientForm
                         TextInput::make('tax_number')
                             ->label('VAT Number')
                             ->maxLength(255),
+
                         FileUpload::make('avatar')
                             ->label('Client Photo')
                             ->image()
@@ -42,6 +44,15 @@ class ClientForm
                             ->disk('public') // Important to show in the frontend
                             ->directory('clients/avatars')
                             ->visibility('public') // Ensure the file is publicly accessible
+                            // Generate a unique filename for the uploaded avatar to prevent overwriting existing files
+                            ->getUploadedFileNameForStorageUsing(function ($file, $record) {
+                                $name = $record->name ?? 'client';
+                                return 'avatar-' . time() . '.' . $file->getClientOriginalExtension();
+                            })
+                            // Delete the old avatar file from storage when a new one is uploaded or when the record is deleted
+                            ->deleteUploadedFileUsing(function ($record, $file) {
+                                Storage::disk('public')->delete($file);
+                            })
                             ->imageEditor() // Enable image editing features
                             ->downloadable() // Allow downloading the uploaded image
                             ->columnSpanFull(),
