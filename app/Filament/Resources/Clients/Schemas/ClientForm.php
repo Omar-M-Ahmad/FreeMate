@@ -39,7 +39,11 @@ class ClientForm
                             ->label('Client Photo')
                             ->image()
                             ->avatar() // Display as avatar style in the form
+                            ->disk('public') // Important to show in the frontend
                             ->directory('clients/avatars')
+                            ->visibility('public') // Ensure the file is publicly accessible
+                            ->imageEditor() // Enable image editing features
+                            ->downloadable() // Allow downloading the uploaded image
                             ->columnSpanFull(),
                     ])->columns(2),
 
