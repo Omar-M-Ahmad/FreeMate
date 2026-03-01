@@ -3,18 +3,20 @@
 namespace App\Filament\Client\Pages;
 
 use Filament\Pages\Dashboard as BaseDashboard;
-use Filament\Widgets\AccountWidget;
 use App\Filament\Client\Widgets\ClientWelcomeWidget;
+use BackedEnum;
 
 class ClientDashboard extends BaseDashboard
 {
-    protected static string $routePath = '/';
+    // protected static string $view = 'filament.client.pages.client-dashboard';
+
     protected static ?string $title = 'My Portal';
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-home';
 
     public function getWidgets(): array
     {
         return [
-            AccountWidget::class, // Shows profile and logout button
             // We will create a custom "Welcome Widget" next
             ClientWelcomeWidget::class,
         ];

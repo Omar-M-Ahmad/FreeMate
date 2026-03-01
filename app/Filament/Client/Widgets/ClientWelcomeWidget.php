@@ -9,23 +9,14 @@ class ClientWelcomeWidget extends Widget
 {
     protected string $view = 'filament.client.widgets.client-welcome-widget';
 
+    protected int | string | array $columnSpan = 'full'; // Make the widget span the full width of the dashboard
+
     // Pass data to the view
     protected function getViewData(): array
     {
-        $client = auth()->user(); // The logged-in client
-
-        $unpaidInvoices = Invoice::where('client_id', $client->uuid)
-            ->whereIn('status', ['sent', 'draft'])
-            ->count();
-
-        $totalDue = Invoice::where('client_id', $client->uuid)
-            ->where('status', 'sent')
-            ->sum('total_amount');
-
         return [
-            'client' => $client,
-            'unpaidInvoices' => $unpaidInvoices,
-            'totalDue' => number_format($totalDue, 2),
+            'client' => auth()->user(),
+            'totalDue' => Invoice::where('client_id', auth()->id())->where('status', 'sent')->sum('total_amount'),
         ];
     }
 }

@@ -202,12 +202,14 @@
                 <div>
                     @php
                     $logo = \App\Models\Setting::get('company_logo');
-                    $name = \App\Models\Setting::get('company_name', 'FreeMate');
+                    $name = \App\Models\Setting::get('company_name', 'Company Name');
                     @endphp
 
                     @if($logo)
+                    <!-- إذا كان هناك شعار، اعرضه -->
                     <img src="{{ asset('storage/' . $logo) }}" alt="Logo" style="height: 40px; margin-bottom: 5px;">
                     @else
+                    <!-- إذا لم يكن هناك شعار، اعرض اسم الشركة -->
                     <h1>{{ $name }}</h1>
                     @endif
 

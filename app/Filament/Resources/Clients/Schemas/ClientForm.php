@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Clients\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -34,6 +35,12 @@ class ClientForm
                         TextInput::make('tax_number')
                             ->label('VAT Number')
                             ->maxLength(255),
+                        FileUpload::make('avatar')
+                            ->label('Client Photo')
+                            ->image()
+                            ->avatar() // Display as avatar style in the form
+                            ->directory('clients/avatars')
+                            ->columnSpanFull(),
                     ])->columns(2),
 
                 Section::make('Address & Settings')

@@ -10,7 +10,9 @@ class InvoiceRevenueChart extends ChartWidget
 {
     protected ?string $heading = 'Revenue Overview (Last 6 Months)';
 
-    protected string $color = 'primary';
+    protected string $color = 'info';
+
+    // protected int | string | null $maxHeight = '300px';
 
     protected function getData(): array
     {
@@ -29,19 +31,20 @@ class InvoiceRevenueChart extends ChartWidget
                 [
                     'label' => 'Revenue (SAR)',
                     'data' => $data->pluck('total')->toArray(),
-                    'backgroundColor' => 'rgba(59, 130, 246, 0.5)',
-                    'borderColor' => 'rgb(59, 130, 246)',
+                    'fill' => 'start', // Fill area under the line
+                    'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
+                    'borderColor' => 'rgb(54, 162, 235)',
+                    'tension' => 0.4, // Smooth curve
                 ],
             ],
             'labels' => $data->map(function ($item) {
-                // Translate month number to name
-                return \Carbon\Carbon::create()->month($item->month)->format('M');
+                return now()->month($item->month)->format('M');
             })->toArray(),
         ];
     }
 
     protected function getType(): string
     {
-        return 'bar'; // or 'line'
+        return 'line'; // You can change this to 'bar', 'pie', etc. based on your preference
     }
 }

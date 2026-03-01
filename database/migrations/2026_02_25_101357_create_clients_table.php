@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
 
+            $table->string('avatar')->nullable(); // URL or path to avatar image
+
             $table->string('password')->nullable(); // Password for login
             $table->rememberToken(); // For "Remember Me"
             
