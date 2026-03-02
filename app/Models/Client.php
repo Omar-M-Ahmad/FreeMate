@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable; // Change from Model to Authenticatable
 use Illuminate\Notifications\Notifiable; // Add Notifiable for password reset etc.
+use Illuminate\Support\Facades\Storage;
 
 class Client extends Authenticatable // Extend Authenticatable
 {
@@ -24,7 +25,8 @@ class Client extends Authenticatable // Extend Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password', // Add password
+        'avatar',
+        'password',
         'phone',
         'company_name',
         'tax_number',
@@ -56,6 +58,21 @@ class Client extends Authenticatable // Extend Authenticatable
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Delete the old avatar file from storage when a new one is uploaded
+        static::updating(function (self $client) {
+            if ($client->isDirty('avatar')) {
+                $oldAvatar = $client->getOriginal('avatar');
+                if ($oldAvatar) {
+                    Storage::disk('public')->delete($oldAvatar);
+                }
+            }
+        });
     }
 
     public function invoices()

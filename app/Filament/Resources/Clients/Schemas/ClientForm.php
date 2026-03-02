@@ -10,6 +10,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ClientForm
 {
@@ -40,21 +42,16 @@ class ClientForm
                         FileUpload::make('avatar')
                             ->label('Client Photo')
                             ->image()
-                            ->avatar() // Display as avatar style in the form
-                            ->disk('public') // Important to show in the frontend
+                            ->avatar()
+                            ->disk('public')
                             ->directory('clients/avatars')
-                            ->visibility('public') // Ensure the file is publicly accessible
-                            // Generate a unique filename for the uploaded avatar to prevent overwriting existing files
-                            ->getUploadedFileNameForStorageUsing(function ($file, $record) {
-                                $name = $record->name ?? 'client';
-                                return 'avatar-' . time() . '.' . $file->getClientOriginalExtension();
+                            ->visibility('public')
+                            // Generate a clean numeric name
+                            ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
+                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
                             })
-                            // Delete the old avatar file from storage when a new one is uploaded or when the record is deleted
-                            ->deleteUploadedFileUsing(function ($record, $file) {
-                                Storage::disk('public')->delete($file);
-                            })
-                            ->imageEditor() // Enable image editing features
-                            ->downloadable() // Allow downloading the uploaded image
+                            ->imageEditor()
+                            ->downloadable()
                             ->columnSpanFull(),
                     ])->columns(2),
 

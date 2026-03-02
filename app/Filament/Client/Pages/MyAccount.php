@@ -13,6 +13,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class MyAccount extends Page implements HasForms
 {
@@ -47,22 +49,17 @@ class MyAccount extends Page implements HasForms
                             ->disk('public')
                             ->directory('clients/avatars')
                             ->visibility('public')
-                            // Generate a unique filename for the uploaded avatar to prevent overwriting existing files
-                            ->getUploadedFileNameForStorageUsing(function ($file, $record) {
-                                $name = $record->name ?? 'client';
-                                return 'avatar-' . time() . '.' . $file->getClientOriginalExtension();
+                            // Generate a clean numeric name
+                            ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
+                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
                             })
-                            // Delete the old avatar file from storage when a new one is uploaded or when the record is deleted
-                            ->deleteUploadedFileUsing(function ($file) {
-                                Storage::disk('public')->delete($file);
-                            })
-                            ->imageEditor() // Enable image editing features
-                            ->downloadable(), // Allow downloading the uploaded image
+                            ->imageEditor()
+                            ->downloadable(),
                     ])->collapsible(),
                 Section::make('Personal Information')
                     ->schema([
                         TextInput::make('name')->required(),
-                        TextInput::make('email')->email()->required()->disabled(), // Email should not be editable
+                        TextInput::make('email')->email()->required()->disabled(),
                         TextInput::make('phone')->tel(),
                     ])->columns(2),
 
@@ -86,19 +83,35 @@ class MyAccount extends Page implements HasForms
     public function save(): void
     {
         $data = $this->form->getState();
-
         $client = auth()->user();
 
         // Update only name and phone, email is not editable
         $client->name = $data['name'];
         $client->phone = $data['phone'];
 
-        // Update password only if a new password is provided
+        $avatar = $data['avatar'] ?? null;
+
+        if (is_array($avatar)) {
+            $avatar = array_key_first($avatar) ? array_values($avatar)[0] : null;
+        }
+
+        if ($avatar !== $client->avatar) {
+            // Delete old avatar if exists before updating to new one
+            if ($client->avatar) {
+                Storage::disk('public')->delete($client->avatar);
+            }
+            $client->avatar = $avatar;
+        }
+
+        // Handle password change if provided
         if (!empty($data['new_password'])) {
             $client->password = Hash::make($data['new_password']);
         }
 
         $client->save();
+
+        // Referesh the form with the latest data after saving
+        $this->form->fill($client->fresh()->toArray());
 
         Notification::make()
             ->title('Profile updated successfully!')

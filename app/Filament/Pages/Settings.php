@@ -13,6 +13,8 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
 class Settings extends Page implements HasForms
@@ -35,7 +37,7 @@ class Settings extends Page implements HasForms
             'company_email' => Setting::get('company_email'),
             'company_phone' => Setting::get('company_phone'),
             'company_address' => Setting::get('company_address'),
-            'company_logo' => Setting::get('company_logo'), // This will be the URL of the uploaded logo
+            'company_logo' => Setting::get('company_logo'),
             'tax_number' => Setting::get('tax_number'),
         ]);
     }
@@ -49,19 +51,17 @@ class Settings extends Page implements HasForms
                         FileUpload::make('company_logo')
                             ->label('Company Logo (Invoice Header)')
                             ->image()
-                            ->disk('public') // Ensure this matches your filesystem configuration
+                            ->disk('public')
                             ->directory('logos')
                             ->visibility('public')
-                            // Generate a unique filename for the uploaded logo to prevent overwriting existing files
-                            ->getUploadedFileNameForStorageUsing(function ($file) {
-                                // Generate a unique filename using the current timestamp and original name
-                                return 'logo-' . time() . '.' . $file->getClientOriginalExtension();
-                            })
-                            // Delete the old logo file from storage when a new one is uploaded or when the record is deleted
-                            ->deleteUploadedFileUsing(function ($record, $file) {
-                                Storage::disk('public')->delete($file);
+                            // Generate a clean numeric name
+                            ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
+                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
                             })
                             ->imageEditor()
+                            ->maxSize(2048)
+                            ->reorderable()
+                            ->dehydrated(true)
                             ->downloadable()
                             ->openable(),
 
@@ -79,11 +79,56 @@ class Settings extends Page implements HasForms
 
     public function save(): void
     {
+        // 1. Capture the existing logo path DIRECTLY from the database before state processing
+        $oldLogoInDb = Setting::get('company_logo');
+
+        // 2. Process form state
         $data = $this->form->getState();
 
+        // 3. Save settings
         foreach ($data as $key => $value) {
+            
+            if ($key === 'company_logo') {
+                // Determine the new value (path or file object)
+                $newValue = is_array($value) ? (count($value) > 0 ? array_values($value)[0] : null) : $value;
+
+                // Handle New Upload (Manual Store)
+                if ($newValue instanceof TemporaryUploadedFile) {
+                    
+                    // Final Clean-up: Delete the old physical file if it differs
+                    if ($oldLogoInDb && Storage::disk('public')->exists($oldLogoInDb)) {
+                        Storage::disk('public')->delete($oldLogoInDb);
+                    }
+
+                    // Store new file
+                    $fileName = time() . random_int(1000, 9999) . '.' . $newValue->getClientOriginalExtension();
+                    $value = $newValue->storeAs('logos', $fileName, 'public');
+
+                } 
+                // Handle Removal
+                elseif (empty($newValue) && $oldLogoInDb) {
+                    if (Storage::disk('public')->exists($oldLogoInDb)) {
+                        Storage::disk('public')->delete($oldLogoInDb);
+                    }
+                    $value = null;
+                } 
+                // Handle Replacement if it already came as a new path string
+                elseif (is_string($newValue) && $oldLogoInDb && $newValue !== $oldLogoInDb) {
+                    if (Storage::disk('public')->exists($oldLogoInDb)) {
+                        Storage::disk('public')->delete($oldLogoInDb);
+                    }
+                    $value = $newValue;
+                }
+                else {
+                    $value = $newValue;
+                }
+            }
+
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
+
+        // 4. Force refresh the mount to repopulate the form with saved paths
+        $this->mount();
 
         Notification::make()
             ->title('Settings saved successfully!')
@@ -93,10 +138,6 @@ class Settings extends Page implements HasForms
 
     public static function canAccess(): bool
     {
-        // You can implement your own logic here to determine who can access the settings page.
-        // return auth()->user()->can('access-admin-panel');
-
-        // For example, you might want to restrict access to users with a specific role:
         return auth()->user()->hasRole('Super Admin');
     }
 }
