@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Invoice;
+use Carbon\Carbon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\DB;
 
@@ -18,27 +19,30 @@ class InvoiceRevenueChart extends ChartWidget
     {
         $data = Invoice::select(
             DB::raw('SUM(total_amount) as total'),
+            DB::raw('YEAR(issue_date) as year'),
             DB::raw('MONTH(issue_date) as month')
         )
             ->where('status', 'paid')
-            ->where('issue_date', '>=', now()->subMonths(6))
-            ->groupBy('month')
-            ->orderBy('month')
+            ->where('issue_date', '>=', now()->subMonths(6)->startOfMonth())
+            ->groupBy('year', 'month')
+            ->orderBy('year', 'asc')
+            ->orderBy('month', 'asc')
             ->get();
 
         return [
             'datasets' => [
                 [
                     'label' => 'Revenue (SAR)',
-                    'data' => $data->pluck('total')->toArray(),
-                    'fill' => 'start', // Fill area under the line
+                    'data' => $data->pluck('total')->map(fn($total) => (float) $total)->toArray(),
+                    'fill' => 'start',
                     'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
                     'borderColor' => 'rgb(54, 162, 235)',
-                    'tension' => 0.4, // Smooth curve
+                    'borderWidth' => 2,
+                    'tension' => 0.4,
                 ],
             ],
             'labels' => $data->map(function ($item) {
-                return now()->month($item->month)->format('M');
+                return Carbon::createFromDate($item->year, $item->month, 1)->format('M Y');
             })->toArray(),
         ];
     }
