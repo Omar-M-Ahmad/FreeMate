@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Invoice extends Model
 {
@@ -53,6 +54,44 @@ class Invoice extends Model
         ];
     }
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function (Invoice $invoice) {
+            // If invoice number is not set, generate it automatically
+            if (empty($invoice->invoice_number)) {
+                $invoice->invoice_number = self::generateInvoiceNumber();
+            }
+        });
+    }
+
+    /**
+     * Generate invoice number
+     */
+    public static function generateInvoiceNumber(): string
+    {
+        $year = date('Y');
+        $prefix = "INV-{$year}-";
+
+        // Get the last invoice number for the current year
+        $lastInvoice = self::withTrashed()  // Include deleted invoices to prevent duplicates
+            ->whereYear('created_at', $year)
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if ($lastInvoice && Str::startsWith($lastInvoice->invoice_number, $prefix)) {
+            // Extract the last number and increment it
+            $lastNumber = (int) Str::afterLast($lastInvoice->invoice_number, '-');
+            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            // If no invoices found, start from 0001
+            $newNumber = '0001';
+        }
+
+        return $prefix . $newNumber;
+    }
+
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class, 'client_id', 'uuid');
@@ -61,25 +100,5 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class, 'invoice_id', 'uuid');
-    }
-
-    /**
-     * Calculate totals before saving the invoice.
-     */
-    protected static function booted(): void
-    {
-        static::saving(function (self $invoice) {
-            // Only calculate if items exist (handle edge cases)
-            if ($invoice->exists && $invoice->items()->exists()) {
-                // We will recalculate based on DB items to ensure accuracy
-                // This logic might need an Observer if you want perfect real-time accuracy
-                // But for now, we rely on the form passed values or we calculate here.
-            }
-
-            // Note: Since we are using Repeater with relationship,
-            // the items are saved AFTER the invoice is saved.
-            // So the BEST place to calculate totals is in an Observer or a hook in the Resource.
-            // But for simplicity, let's leave the logic in the Resource for now.
-        });
     }
 }

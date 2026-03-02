@@ -196,6 +196,27 @@
 
 <body>
     <div class="container">
+
+        @if($invoice->status === 'paid')
+        <div style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-30deg);
+                font-size: 80pt;
+                color: rgba(22, 163, 74, 0.15);
+                font-weight: bold;
+                border: 10px solid rgba(22, 163, 74, 0.15);
+                padding: 20px 50px;
+                border-radius: 20px;
+                pointer-events: none;
+                z-index: 10;
+                text-transform: uppercase;
+            ">
+            PAID
+        </div>
+        @endif
+
         <!-- Header -->
         <div class="header">
             <div>
@@ -297,6 +318,35 @@
             </div>
             @endif
         </div>
+
+        <!-- Bank Details Section -->
+        @php
+        $bankName = \App\Models\Setting::get('bank_name');
+        $iban = \App\Models\Setting::get('iban');
+        @endphp
+
+        @if($bankName || $iban)
+        <div style="margin-top: 30px; padding: 15px; border-top: 1px dashed #e2e8f0; text-align: {{ $isRtl ? 'right' : 'left' }};">
+            <h3 style="font-size: 12pt; font-weight: bold; color: #475569; margin-bottom: 5px;">
+                {{ $isRtl ? 'تفاصيل الدفع البنكية' : 'Bank Payment Details' }}
+            </h3>
+            @if($bankName)
+            <p style="margin: 2px 0; font-size: 10pt;">
+                <strong>{{ $isRtl ? 'البنك:' : 'Bank:' }}</strong> {{ $bankName }}
+            </p>
+            @endif
+            @if($iban)
+            <p style="margin: 2px 0; font-size: 10pt;">
+                <strong>{{ $isRtl ? 'رقم الآيبان (IBAN):' : 'IBAN:' }}</strong> {{ $iban }}
+            </p>
+            @endif>
+            @if(\App\Models\Setting::get('bank_account'))
+            <p style="margin: 2px 0; font-size: 10pt;">
+                <strong>{{ $isRtl ? 'رقم الحساب:' : 'Account No:' }}</strong> {{ \App\Models\Setting::get('bank_account') }}
+            </p>
+            @endif
+        </div>
+        @endif
 
         <div class="footer">
             {{ $isRtl ? 'شكراً لتعاملكم معنا.' : 'Thank you for your business.' }}<br>

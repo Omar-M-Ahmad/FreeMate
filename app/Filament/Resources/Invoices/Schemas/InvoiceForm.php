@@ -32,9 +32,10 @@ class InvoiceForm
                                     ->columnSpan(2),
 
                                 TextInput::make('invoice_number')
-                                    ->default('INV-' . date('Y') . '-' . str_pad(random_int(1, 9999), 4, '0', STR_PAD_LEFT))
-                                    ->required()
-                                    ->readOnly(),
+                                    ->label('Invoice Number')
+                                    ->disabled()
+                                    ->dehydrated(false)  // Prevent saving the disabled value
+                                    ->visibleOn('edit'),
 
                                 Select::make('status')
                                     ->options([
@@ -48,7 +49,7 @@ class InvoiceForm
                             ]),
                     ])
                     ->columns(1)
-                    ->collapsible(), // Makes it collapsible to save space
+                    ->collapsible(),
 
                 Section::make('Dates')
                     ->schema([

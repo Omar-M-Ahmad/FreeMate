@@ -73,6 +73,15 @@ class Settings extends Page implements HasForms
                         TextInput::make('tax_number')->label('VAT Number'),
                         TextInput::make('company_address')->columnSpanFull(),
                     ])->columns(2),
+
+                Section::make('Payment Information')
+                    ->description('These details will appear on the invoice PDF.')
+                    ->schema([
+                        TextInput::make('bank_name')->label('Bank Name'),
+                        TextInput::make('bank_account')->label('Account Number'),
+                        TextInput::make('iban')->label('IBAN'),
+                        TextInput::make('swift_code')->label('SWIFT Code'),
+                    ])->columns(2),
             ])
             ->statePath('data');
     }
@@ -87,14 +96,14 @@ class Settings extends Page implements HasForms
 
         // 3. Save settings
         foreach ($data as $key => $value) {
-            
+
             if ($key === 'company_logo') {
                 // Determine the new value (path or file object)
                 $newValue = is_array($value) ? (count($value) > 0 ? array_values($value)[0] : null) : $value;
 
                 // Handle New Upload (Manual Store)
                 if ($newValue instanceof TemporaryUploadedFile) {
-                    
+
                     // Final Clean-up: Delete the old physical file if it differs
                     if ($oldLogoInDb && Storage::disk('public')->exists($oldLogoInDb)) {
                         Storage::disk('public')->delete($oldLogoInDb);
@@ -103,23 +112,21 @@ class Settings extends Page implements HasForms
                     // Store new file
                     $fileName = time() . random_int(1000, 9999) . '.' . $newValue->getClientOriginalExtension();
                     $value = $newValue->storeAs('logos', $fileName, 'public');
-
-                } 
+                }
                 // Handle Removal
                 elseif (empty($newValue) && $oldLogoInDb) {
                     if (Storage::disk('public')->exists($oldLogoInDb)) {
                         Storage::disk('public')->delete($oldLogoInDb);
                     }
                     $value = null;
-                } 
+                }
                 // Handle Replacement if it already came as a new path string
                 elseif (is_string($newValue) && $oldLogoInDb && $newValue !== $oldLogoInDb) {
                     if (Storage::disk('public')->exists($oldLogoInDb)) {
                         Storage::disk('public')->delete($oldLogoInDb);
                     }
                     $value = $newValue;
-                }
-                else {
+                } else {
                     $value = $newValue;
                 }
             }
