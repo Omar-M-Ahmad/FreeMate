@@ -141,6 +141,9 @@ class Settings extends Page implements HasForms
             ->title('Settings saved successfully!')
             ->success()
             ->send();
+
+        // 5. Clear cache
+        cache()->flush();
     }
 
     public static function canAccess(): bool

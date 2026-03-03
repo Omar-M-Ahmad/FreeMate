@@ -16,6 +16,9 @@ class Setting extends Model
     // Helper function to get setting value easily
     public static function get(string $key, $default = null)
     {
-        return static::where('key', $key)->first()?->value ?? $default;
+        return cache()->rememberForever(
+            "setting-{$key}",
+            fn() => static::where('key', $key)->first()?->value ?? $default
+        );
     }
 }
