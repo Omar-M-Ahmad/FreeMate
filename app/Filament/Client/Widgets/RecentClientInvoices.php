@@ -25,6 +25,7 @@ class RecentClientInvoices extends BaseWidget
             ->query(
                 Invoice::query()->where('client_id', auth()->id())->latest()->limit(5)
             )
+            ->searchable(false)
             ->columns([
                 TextColumn::make('invoice_number')
                     ->label(__('Invoice #'))
@@ -52,9 +53,14 @@ class RecentClientInvoices extends BaseWidget
             ->headerActions([
                 Action::make('download')
                     ->label(__('Download PDF'))
-                    ->url(fn(Invoice $record): string => route('invoices.download', $record))
+                    ->url(fn(?Invoice $record): ?string => $record ? route('invoices.download', $record) : null)
                     ->icon('heroicon-m-arrow-down-tray')
                     ->color('success'),
-            ]);
+            ])
+            ->paginated(false)
+            ->contentFooter(view('filament.widgets.table-footer', [
+                'url' => route('filament.client.resources.invoices.index'),
+                'label' => __('View More'),
+            ]));
     }
 }

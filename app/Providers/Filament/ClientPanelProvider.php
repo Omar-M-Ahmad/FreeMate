@@ -34,7 +34,7 @@ class ClientPanelProvider extends PanelProvider
             ->pages([
                 ClientDashboard::class, // Use our custom dashboard
             ])
-            ->discoverWidgets(in: app_path('Filament/Client/Widgets'), for: 'App\Filament\Client\Widgets')
+            // ->discoverWidgets(in: app_path('Filament/Client/Widgets'), for: 'App\Filament\Client/Widgets') // Disable discovery
             ->widgets([
                 // Custom widgets are registered in the ClientDashboard page
             ])

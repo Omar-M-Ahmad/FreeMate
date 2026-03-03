@@ -26,8 +26,19 @@ class DatabaseSeeder extends Seeder
         Setting::updateOrCreate(['key' => 'tax_rate'], ['value' => '15.00']);
         Setting::updateOrCreate(['key' => 'company_name'], ['value' => 'Freemate ERP']);
 
-        // 3. Create 10 Clients
-        Client::factory()->count(10)->create()->each(function (Client $client) {
+        // 3. Create 10 Clients (1 specific + 9 random)
+        $clients = collect();
+
+        // Create the specific test client
+        $clients->push(Client::factory()->create([
+            'email' => 'client@freemate.com',
+            'name' => 'Test Client',
+        ]));
+
+        // Create 9 more random clients
+        $clients = $clients->concat(Client::factory()->count(9)->create());
+
+        $clients->each(function (Client $client) {
             // 4. For each Client, create 3-5 Invoices
             Invoice::factory()
                 ->count(fake()->numberBetween(3, 5))

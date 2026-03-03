@@ -25,14 +25,13 @@ class RecentInvoices extends BaseWidget
             ->query(
                 Invoice::query()->latest()->limit(5)
             )
+            ->searchable(false)
             ->columns([
                 TextColumn::make('invoice_number')
                     ->label(__('Invoice #'))
-                    ->searchable()
                     ->sortable(),
                 TextColumn::make('client.name')
                     ->label(__('Client'))
-                    ->searchable()
                     ->sortable(),
                 TextColumn::make('issue_date')
                     ->label(__('Issue Date'))
@@ -54,9 +53,14 @@ class RecentInvoices extends BaseWidget
                     })
                     ->formatStateUsing(fn(string $state): string => __($state)),
             ])
-            ->headerActions([
+            ->recordActions([
                 EditAction::make()
-                    ->url(fn(Invoice $record): string => route('filament.admin.resources.invoices.edit', $record)),
-            ]);
+                    ->url(fn(?Invoice $record): ?string => $record ? route('filament.admin.resources.invoices.edit', $record) : null),
+            ])
+            ->paginated(false)
+            ->contentFooter(view('filament.widgets.table-footer', [
+                'url' => route('filament.admin.resources.invoices.index'),
+                'label' => __('View More'),
+            ]));
     }
 }

@@ -11,11 +11,26 @@ class InvoiceRevenueChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Revenue Overview (Last 6 Months)';
+    protected int|string|array $columnSpan = [
+        'md' => 1,
+        'xl' => 1,
+    ];
 
-    protected string $color = 'info';
+    protected string | null $maxHeight = '350px';
 
-    // protected int | string | null $maxHeight = '300px';
+    protected function getOptions(): array
+    {
+        return [
+            'locale' => 'en-US',
+            'scales' => [
+                'y' => [
+                    'ticks' => [
+                        'callback' => "function(value) { return value.toLocaleString('en-US'); }",
+                    ],
+                ],
+            ],
+        ];
+    }
 
     protected function getData(): array
     {
