@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class InvoiceRevenueChart extends ChartWidget
 {
+    protected static ?int $sort = 2;
+
     protected ?string $heading = 'Revenue Overview (Last 6 Months)';
 
     protected string $color = 'info';
@@ -33,12 +35,14 @@ class InvoiceRevenueChart extends ChartWidget
             'datasets' => [
                 [
                     'label' => 'Revenue (SAR)',
-                    'data' => $data->pluck('total')->map(fn ($total) => (float) $total)->toArray(),
+                    'data' => $data->pluck('total')->map(fn($total) => (float) $total)->toArray(),
                     'fill' => 'start',
-                    'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
-                    'borderColor' => 'rgb(54, 162, 235)',
-                    'borderWidth' => 2,
-                    'tension' => 0.4,
+                    'backgroundColor' => 'rgba(99, 102, 241, 0.1)',
+                    'borderColor' => 'rgb(99, 102, 241)',
+                    'borderWidth' => 3,
+                    'pointRadius' => 4,
+                    'pointBackgroundColor' => 'rgb(99, 102, 241)',
+                    'tension' => 0.45,
                 ],
             ],
             'labels' => $data->map(function ($item) {

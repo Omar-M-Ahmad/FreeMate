@@ -19,7 +19,16 @@ class Setting extends Model
     {
         return cache()->rememberForever(
             "setting-{$key}",
-            fn () => static::where('key', $key)->first()?->value ?? $default
+            fn() => static::where('key', $key)->first()?->value ?? $default
         );
+    }
+
+    /**
+     * Clear cache on save or delete
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn(Setting $setting) => cache()->forget("setting-{$setting->key}"));
+        static::deleted(fn(Setting $setting) => cache()->forget("setting-{$setting->key}"));
     }
 }

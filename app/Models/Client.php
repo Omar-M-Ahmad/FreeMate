@@ -62,21 +62,6 @@ class Client extends Authenticatable // Extend Authenticatable
         ];
     }
 
-    protected static function boot()
-    {
-        parent::boot();
-
-        // Delete the old avatar file from storage when a new one is uploaded
-        static::updating(function (self $client) {
-            if ($client->isDirty('avatar')) {
-                $oldAvatar = $client->getOriginal('avatar');
-                if ($oldAvatar) {
-                    Storage::disk('public')->delete($oldAvatar);
-                }
-            }
-        });
-    }
-
     public function invoices()
     {
         return $this->hasMany(Invoice::class, 'client_id', 'uuid');

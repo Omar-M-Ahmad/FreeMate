@@ -56,18 +56,6 @@ class Invoice extends Model
         ];
     }
 
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function (Invoice $invoice) {
-            // If invoice number is not set, generate it automatically
-            if (empty($invoice->invoice_number)) {
-                $invoice->invoice_number = self::generateInvoiceNumber();
-            }
-        });
-    }
-
     /**
      * Generate invoice number
      */
@@ -91,7 +79,7 @@ class Invoice extends Model
             $newNumber = '0001';
         }
 
-        return $prefix.$newNumber;
+        return $prefix . $newNumber;
     }
 
     public function client(): BelongsTo
