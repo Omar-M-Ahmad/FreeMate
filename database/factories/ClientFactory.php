@@ -21,11 +21,15 @@ class ClientFactory extends Factory
         return [
             'uuid' => (string) Str::uuid(),
             'name' => $this->faker->name(),
-            'email' => $this->faker->unique()->companyEmail(),
+            'email' => function () {
+                static $index = 0;
+                $index++;
+                return $index === 1 ? 'client@freemate.com' : $this->faker->unique()->companyEmail();
+            },
             'password' => Hash::make('password'),
             'phone' => $this->faker->phoneNumber(),
             'company_name' => $this->faker->company(),
-            'tax_number' => 'VAT-'.$this->faker->numerify('##########'),
+            'tax_number' => 'VAT-' . $this->faker->numerify('##########'),
             'currency_code' => $this->faker->currencyCode(),
             'preferred_language' => $this->faker->randomElement(['en', 'ar']),
             'address' => $this->faker->streetAddress(),

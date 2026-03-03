@@ -2,7 +2,10 @@
 
 namespace App\Filament\Client\Pages;
 
+use App\Filament\Client\Widgets\ClientStatsOverview;
 use App\Filament\Client\Widgets\ClientWelcomeWidget;
+use App\Filament\Client\Widgets\QuickDownloadLatestInvoice;
+use App\Filament\Client\Widgets\RecentClientInvoices;
 use BackedEnum;
 use Filament\Pages\Dashboard as BaseDashboard;
 
@@ -17,8 +20,18 @@ class ClientDashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            // We will create a custom "Welcome Widget" next
             ClientWelcomeWidget::class,
+            QuickDownloadLatestInvoice::class,
+            ClientStatsOverview::class,
+            RecentClientInvoices::class,
+        ];
+    }
+
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return [
+            'md' => 2,
+            'lg' => 3,
         ];
     }
 }
