@@ -31,14 +31,14 @@ class InvoicesTable
 
                 TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'draft' => 'Draft',
                         'sent' => 'Sent',
                         'paid' => 'Paid',
                         'cancelled' => 'Cancelled',
                         default => $state,
                     })
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'draft' => 'gray',
                         'sent' => 'info',
                         'paid' => 'success',
@@ -80,7 +80,7 @@ class InvoicesTable
                     ->exports([
                         ExcelExport::make()
                             ->fromTable()
-                            ->withFilename(fn($resource) => 'Invoices-' . date('Y-m-d'))
+                            ->withFilename(fn ($resource) => 'Invoices-'.date('Y-m-d'))
                             ->withWriterType(\Maatwebsite\Excel\Excel::XLSX),
                     ]),
             ])

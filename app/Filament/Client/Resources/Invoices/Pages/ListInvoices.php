@@ -12,7 +12,7 @@ class ListInvoices extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            // We will add a action later if needed 
+            // We will add a action later if needed
         ];
     }
 }

@@ -4,13 +4,11 @@ namespace App\Filament\Resources\Clients\Schemas;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ClientForm
@@ -48,7 +46,7 @@ class ClientForm
                             ->visibility('public')
                             // Generate a clean numeric name
                             ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
+                                return time().random_int(1000, 9999).'.'.$file->getClientOriginalExtension();
                             })
                             ->imageEditor()
                             ->downloadable()

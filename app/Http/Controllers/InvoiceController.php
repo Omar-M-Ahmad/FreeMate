@@ -23,6 +23,6 @@ class InvoiceController extends Controller
         $pdf = PDF::loadView('invoices.preview', $data);
 
         // Return download
-        return $pdf->download('invoice-' . $invoice->invoice_number . '.pdf');
+        return $pdf->download('invoice-'.$invoice->invoice_number.'.pdf');
     }
 }

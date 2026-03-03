@@ -20,7 +20,7 @@ class InvoicesTable
                     ->label('Invoice #'),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'paid' => 'success',
                         'sent' => 'info',
                         'draft' => 'gray',
@@ -34,10 +34,10 @@ class InvoicesTable
                     ->label('Due Date'),
             ])
             ->filters([
-                // 
+                //
             ])
             ->recordActions([
-                ViewAction::make()->url(fn(Invoice $record): string => route('client.invoices.show', $record)),
+                ViewAction::make()->url(fn (Invoice $record): string => route('client.invoices.show', $record)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

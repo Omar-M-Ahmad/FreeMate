@@ -19,13 +19,13 @@ class InvoiceFactory extends Factory
     public function definition(): array
     {
         $createdAt = $this->faker->dateTimeBetween('-6 months', 'now');
-        
+
         return [
             'uuid' => (string) Str::uuid(),
             'client_id' => Client::factory(),
-            'invoice_number' => 'INV-' . $createdAt->format('Y') . '-' . $this->faker->unique()->numerify('###'),
+            'invoice_number' => 'INV-'.$createdAt->format('Y').'-'.$this->faker->unique()->numerify('###'),
             'issue_date' => $createdAt->format('Y-m-d'),
-            'due_date' => $this->faker->dateTimeBetween($createdAt, $createdAt->format('Y-m-d') . ' +30 days')->format('Y-m-d'),
+            'due_date' => $this->faker->dateTimeBetween($createdAt, $createdAt->format('Y-m-d').' +30 days')->format('Y-m-d'),
             'status' => $this->faker->randomElement(['paid', 'sent', 'cancelled']),
             'currency_code' => 'SAR',
             'sub_total' => 0,

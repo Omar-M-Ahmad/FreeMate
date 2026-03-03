@@ -33,7 +33,7 @@ class InvoiceRevenueChart extends ChartWidget
             'datasets' => [
                 [
                     'label' => 'Revenue (SAR)',
-                    'data' => $data->pluck('total')->map(fn($total) => (float) $total)->toArray(),
+                    'data' => $data->pluck('total')->map(fn ($total) => (float) $total)->toArray(),
                     'fill' => 'start',
                     'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
                     'borderColor' => 'rgb(54, 162, 235)',

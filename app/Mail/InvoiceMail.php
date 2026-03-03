@@ -17,7 +17,9 @@ class InvoiceMail extends Mailable // implements ShouldQueue
     use Queueable, SerializesModels;
 
     public $invoice;
+
     public $clientName;
+
     public $companyName;
 
     /**
@@ -62,10 +64,10 @@ class InvoiceMail extends Mailable // implements ShouldQueue
         $data = ['invoice' => $this->invoice, 'isRtl' => $isRtl];
 
         $pdf = PDF::loadView('invoices.preview', $data);
-        $fileName = 'invoice-' . $this->invoice->invoice_number . '.pdf';
+        $fileName = 'invoice-'.$this->invoice->invoice_number.'.pdf';
 
         return [
-            Attachment::fromData(fn() => $pdf->output(), $fileName)
+            Attachment::fromData(fn () => $pdf->output(), $fileName)
                 ->withMime('application/pdf'),
         ];
     }

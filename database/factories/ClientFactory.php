@@ -25,7 +25,7 @@ class ClientFactory extends Factory
             'password' => Hash::make('password'),
             'phone' => $this->faker->phoneNumber(),
             'company_name' => $this->faker->company(),
-            'tax_number' => 'VAT-' . $this->faker->numerify('##########'),
+            'tax_number' => 'VAT-'.$this->faker->numerify('##########'),
             'currency_code' => $this->faker->currencyCode(),
             'preferred_language' => $this->faker->randomElement(['en', 'ar']),
             'address' => $this->faker->streetAddress(),

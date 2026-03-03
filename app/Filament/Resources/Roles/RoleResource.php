@@ -20,7 +20,7 @@ class RoleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Settings'; // Grouping in sidebar
+    protected static string|UnitEnum|null $navigationGroup = 'Settings'; // Grouping in sidebar
 
     public static function form(Schema $schema): Schema
     {

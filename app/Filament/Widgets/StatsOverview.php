@@ -9,16 +9,16 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends BaseWidget
 {
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected function getStats(): array
     {
         return [
-            Stat::make('Total Revenue', Invoice::where('status', 'paid')->sum('total_amount') . ' SAR')
+            Stat::make('Total Revenue', Invoice::where('status', 'paid')->sum('total_amount').' SAR')
                 ->description('Total earnings from paid invoices')
                 ->descriptionIcon('heroicon-m-arrow-trending-up')
                 ->color('success'),
-            
+
             Stat::make('Pending Invoices', Invoice::where('status', 'sent')->count())
                 ->description('Invoices waiting for payment')
                 ->descriptionIcon('heroicon-m-clock')

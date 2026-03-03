@@ -9,7 +9,7 @@ class ClientWelcomeWidget extends Widget
 {
     protected string $view = 'filament.client.widgets.client-welcome-widget';
 
-    protected int | string | array $columnSpan = 'full'; // Make the widget span the full width of the dashboard
+    protected int|string|array $columnSpan = 'full'; // Make the widget span the full width of the dashboard
 
     // Pass data to the view
     protected function getViewData(): array

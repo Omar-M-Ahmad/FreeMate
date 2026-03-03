@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Storage;
 
 class Client extends Authenticatable // Extend Authenticatable
 {
-    use HasFactory, HasUuid, SoftDeletes, Notifiable; // Add Notifiable
+    use HasFactory, HasUuid, Notifiable, SoftDeletes; // Add Notifiable
 
     protected $primaryKey = 'uuid';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     /**

@@ -13,7 +13,6 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
@@ -56,7 +55,7 @@ class Settings extends Page implements HasForms
                             ->visibility('public')
                             // Generate a clean numeric name
                             ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
+                                return time().random_int(1000, 9999).'.'.$file->getClientOriginalExtension();
                             })
                             ->imageEditor()
                             ->maxSize(2048)
@@ -110,7 +109,7 @@ class Settings extends Page implements HasForms
                     }
 
                     // Store new file
-                    $fileName = time() . random_int(1000, 9999) . '.' . $newValue->getClientOriginalExtension();
+                    $fileName = time().random_int(1000, 9999).'.'.$newValue->getClientOriginalExtension();
                     $value = $newValue->storeAs('logos', $fileName, 'public');
                 }
                 // Handle Removal

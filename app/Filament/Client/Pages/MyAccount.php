@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class MyAccount extends Page implements HasForms
@@ -51,7 +50,7 @@ class MyAccount extends Page implements HasForms
                             ->visibility('public')
                             // Generate a clean numeric name
                             ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                                return time() . random_int(1000, 9999) . '.' . $file->getClientOriginalExtension();
+                                return time().random_int(1000, 9999).'.'.$file->getClientOriginalExtension();
                             })
                             ->imageEditor()
                             ->downloadable(),
@@ -104,7 +103,7 @@ class MyAccount extends Page implements HasForms
         }
 
         // Handle password change if provided
-        if (!empty($data['new_password'])) {
+        if (! empty($data['new_password'])) {
             $client->password = Hash::make($data['new_password']);
         }
 

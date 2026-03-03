@@ -2,9 +2,9 @@
 
 namespace App\Filament\Client\Pages;
 
-use Filament\Pages\Dashboard as BaseDashboard;
 use App\Filament\Client\Widgets\ClientWelcomeWidget;
 use BackedEnum;
+use Filament\Pages\Dashboard as BaseDashboard;
 
 class ClientDashboard extends BaseDashboard
 {

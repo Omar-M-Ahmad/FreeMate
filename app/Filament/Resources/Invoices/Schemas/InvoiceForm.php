@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Invoices\Schemas;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -88,7 +88,7 @@ class InvoiceForm
                                             ->required()
                                             ->live(debounce: 300)
                                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                                $set('total', (float)$get('quantity') * (float)$get('unit_price'));
+                                                $set('total', (float) $get('quantity') * (float) $get('unit_price'));
                                             })
                                             ->columnSpan(2),
 
@@ -97,7 +97,7 @@ class InvoiceForm
                                             ->required()
                                             ->live(debounce: 300)
                                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                                $set('total', (float)$get('quantity') * (float)$get('unit_price'));
+                                                $set('total', (float) $get('quantity') * (float) $get('unit_price'));
                                             })
                                             ->columnSpan(2),
 
@@ -108,7 +108,7 @@ class InvoiceForm
                                     ])
                                     ->columns(12)
                                     ->live()
-                                    ->afterStateUpdated(fn($state, callable $set) => self::calculateTotals($state, $set))
+                                    ->afterStateUpdated(fn ($state, callable $set) => self::calculateTotals($state, $set))
                                     ->addActionLabel('Add Item'),
                             ])
                             ->columnSpan(2), // Takes 2 columns width
@@ -158,7 +158,7 @@ class InvoiceForm
 
         if (is_array($items)) {
             foreach ($items as $item) {
-                $subTotal += (float)($item['total'] ?? 0);
+                $subTotal += (float) ($item['total'] ?? 0);
             }
         }
 

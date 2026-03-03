@@ -21,7 +21,7 @@ return new class extends Migration
             // Custom additions for FreeMate
             $table->string('timezone')->default('Asia/Riyadh');
             $table->string('locale', 5)->default('ar'); // UI Language preference
-            
+
             $table->rememberToken();
             $table->timestamps();
         });
