@@ -1,9 +1,11 @@
-<?php declare(strict_types=1);
+<?php
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
+
+declare(strict_types=1);
 
 namespace Nette\PhpGenerator;
 
@@ -16,7 +18,7 @@ final class Closure
 	use Traits\FunctionLike;
 	use Traits\AttributeAware;
 
-	/** @var list<Parameter> */
+	/** @var Parameter[] */
 	private array $uses = [];
 
 
@@ -35,7 +37,7 @@ final class Closure
 
 	/**
 	 * Replaces all uses.
-	 * @param  list<Parameter>  $uses
+	 * @param  Parameter[]  $uses
 	 */
 	public function setUses(array $uses): static
 	{
@@ -45,7 +47,7 @@ final class Closure
 	}
 
 
-	/** @return list<Parameter> */
+	/** @return Parameter[] */
 	public function getUses(): array
 	{
 		return $this->uses;

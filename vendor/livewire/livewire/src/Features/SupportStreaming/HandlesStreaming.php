@@ -15,7 +15,7 @@ trait HandlesStreaming
 
         $stream = new StreamManager($this, $hook);
 
-        if (is_null($content)) {
+        if (! $content) {
             return $stream;
         }
 

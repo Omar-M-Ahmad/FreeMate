@@ -194,17 +194,13 @@ class BaseFileUpload extends Field implements Contracts\HasNestedRecursiveValida
                 return $newPath;
             }
 
-            $path = $file->storeAs(
+            $storeMethod = $component->getVisibility() === 'public' ? 'storePubliclyAs' : 'storeAs';
+
+            return $file->{$storeMethod}(
                 $component->getDirectory(),
                 $component->getUploadedFileNameForStorage($file),
                 $component->getDiskName(),
             );
-
-            if ($component->getVisibility() === 'public') {
-                rescue(fn () => $component->getDisk()->setVisibility($path, 'public'), report: false);
-            }
-
-            return $path;
         });
     }
 

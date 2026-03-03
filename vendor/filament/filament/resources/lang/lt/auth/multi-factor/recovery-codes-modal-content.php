@@ -4,19 +4,19 @@ return [
 
     'actions' => [
 
-        '0' => 'Spustelėkite, kad',
+        'Click to' => 'Spustelėkite, kad',
 
         'copy' => [
             'label' => 'kopijuoti',
         ],
 
-        '1' => 'arba',
+        'or' => 'arba',
 
         'download' => [
             'label' => 'atsisiųsti',
         ],
 
-        '2' => 'visus kodus iš karto.',
+        'all the codes at once.' => 'visus kodus iš karto.',
 
     ],
 

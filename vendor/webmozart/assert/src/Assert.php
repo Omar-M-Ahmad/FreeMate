@@ -1986,9 +1986,11 @@ class Assert
     /**
      * @psalm-pure
      *
-     * @psalm-assert list<mixed> $array
+     * @psalm-assert list<T> $array
      *
-     * @psalm-return list<mixed>
+     * @psalm-return list<T>
+     *
+     * @template T
      *
      * @throws InvalidArgumentException
      */
@@ -2006,9 +2008,11 @@ class Assert
     /**
      * @psalm-pure
      *
-     * @psalm-assert non-empty-list<mixed> $array
+     * @psalm-assert non-empty-list<T> $array
      *
-     * @psalm-return non-empty-list<mixed>
+     * @psalm-return non-empty-list<T>
+     *
+     * @template T
      *
      * @throws InvalidArgumentException
      */

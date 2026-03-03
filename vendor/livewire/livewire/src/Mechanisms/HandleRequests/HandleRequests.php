@@ -24,7 +24,7 @@ class HandleRequests extends Mechanism
         if (! $this->updateRoute && ! $this->updateRouteExists()) {
             app($this::class)->setUpdateRoute(function ($handle) {
                 return Route::post(EndpointResolver::updatePath(), $handle)
-                    ->middleware(['web', RequireLivewireHeaders::class])
+                    ->middleware('web')
                     ->name('default-livewire.update');
             });
         }
@@ -89,18 +89,7 @@ class HandleRequests extends Mechanism
 
     function setUpdateRoute($callback)
     {
-        $route = $callback([self::class, 'handleUpdate'], EndpointResolver::updatePath());
-
-        // Ensure the header guard middleware is always present, even on custom routes.
-        $route->middleware(RequireLivewireHeaders::class);
-
-        // Ensure the route includes the `web` middleware group.
-        // Without it, CSRF protection is lost entirely on the update endpoint.
-        // Note: we use middleware() (not gatherMiddleware()) to avoid polluting
-        // the route's computed middleware cache before it's fully configured.
-        if (! in_array('web', $route->middleware())) {
-            $route->middleware('web');
-        }
+        $route = $callback([self::class, 'handleUpdate']);
 
         // Append `livewire.update` to the existing name, if any.
         if (! str($route->getName())->endsWith('livewire.update')) {
@@ -133,14 +122,6 @@ class HandleRequests extends Mechanism
 
     function handleUpdate()
     {
-        // When a custom update route is registered, reject requests that arrive
-        // via the default route. This prevents attackers from bypassing middleware
-        // (e.g. auth, tenant scoping) added to the custom route.
-        if (request()->route()?->getName() === 'default-livewire.update'
-            && $this->findUpdateRoute()?->getName() !== 'default-livewire.update') {
-            abort(404);
-        }
-
         // Check payload size limit...
         $maxSize = config('livewire.payload.max_size');
 
@@ -152,21 +133,7 @@ class HandleRequests extends Mechanism
             }
         }
 
-        $requestPayload = request('components');
-
-        if (! is_array($requestPayload) || empty($requestPayload)) {
-            abort(404);
-        }
-
-        foreach ($requestPayload as $component) {
-            if (! is_array($component)
-                || ! is_string($component['snapshot'] ?? null)
-                || ! is_array($component['updates'] ?? null)
-                || ! is_array($component['calls'] ?? null)
-            ) {
-                abort(404);
-            }
-        }
+        $requestPayload = request(key: 'components', default: []);
 
         // Check max components limit...
         $maxComponents = config('livewire.payload.max_components');
@@ -186,16 +153,10 @@ class HandleRequests extends Mechanism
             $updates = $componentPayload['updates'];
             $calls = $componentPayload['calls'];
 
-            try {
-                [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
-            } catch (\TypeError $e) {
-                if (config('app.debug')) throw $e;
-
-                abort(419);
-            }
+            [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
 
             $componentResponses[] = [
-                'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
+                'snapshot' => json_encode($snapshot),
                 'effects' => $effects,
             ];
         }

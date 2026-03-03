@@ -141,10 +141,8 @@ trait InteractsWithRelationshipTable
                 }
 
                 return null;
-            });
-
-        if (! $table->hasCustomRecordUrl()) {
-            $table->recordUrl(function (Model $record, Table $table): ?string {
+            })
+            ->recordUrl(function (Model $record, Table $table): ?string {
                 foreach (['view', 'edit'] as $action) {
                     $action = $table->getAction($action);
 
@@ -176,10 +174,8 @@ trait InteractsWithRelationshipTable
                 }
 
                 return null;
-            });
-        }
-
-        $table->authorizeReorder(fn (): bool => $this->canReorder());
+            })
+            ->authorizeReorder(fn (): bool => $this->canReorder());
 
         if ($relatedResource = static::getRelatedResource()) {
             $table->modelLabel($relatedResource::getModelLabel());

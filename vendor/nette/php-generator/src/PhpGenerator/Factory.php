@@ -1,9 +1,11 @@
-<?php declare(strict_types=1);
+<?php
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
+
+declare(strict_types=1);
 
 namespace Nette\PhpGenerator;
 
@@ -48,9 +50,7 @@ final class Factory
 		if ($from->isAnonymous()) {
 			return new ClassType;
 		} elseif ($from->isEnum()) {
-			$name = $from->getName();
-			/** @var class-string<\UnitEnum> $name */
-			$from = new \ReflectionEnum($name);
+			$from = new \ReflectionEnum($from->getName());
 			$class = new EnumType($from->getName());
 		} elseif ($from->isInterface()) {
 			$class = new InterfaceType($from->getName());
@@ -111,10 +111,8 @@ final class Factory
 				$props[] = $p = $this->fromPropertyReflection($prop);
 				if ($withBodies && ($file = $declaringClass->getFileName())) {
 					$hookBodies ??= $this->getExtractor($file)->extractPropertyHookBodies($declaringClass->name);
-					/** @var array<'set'|'get', array{string, bool}> $propHookBodies */
-					$propHookBodies = $hookBodies[$prop->getName()] ?? [];
-					foreach ($propHookBodies as $hookType => [$body, $short]) {
-						$p->getHook($hookType)?->setBody($body, short: $short);
+					foreach ($hookBodies[$prop->getName()] ?? [] as $hookType => [$body, $short]) {
+						$p->getHook($hookType)->setBody($body, short: $short);
 					}
 				}
 			}
@@ -245,11 +243,10 @@ final class Factory
 	public function fromParameterReflection(\ReflectionParameter $from): Parameter
 	{
 		if ($from->isPromoted()) {
-			$property = $from->getDeclaringClass()?->getProperty($from->name);
-			\assert($property instanceof \ReflectionProperty);
+			$property = $from->getDeclaringClass()->getProperty($from->name);
 			$param = (new PromotedParameter($from->name))
 				->setVisibility($this->getVisibility($property))
-				->setReadOnly($property->isReadOnly())
+				->setReadOnly($property->isReadonly())
 				->setFinal(PHP_VERSION_ID >= 80500 && $property->isFinal() && !$property->isPrivateSet());
 			$this->addHooks($property, $param);
 		} else {
@@ -260,7 +257,7 @@ final class Factory
 
 		if ($from->isDefaultValueAvailable()) {
 			if ($from->isDefaultValueConstant()) {
-				$parts = explode('::', $from->getDefaultValueConstantName() ?? '');
+				$parts = explode('::', $from->getDefaultValueConstantName());
 				if (count($parts) > 1) {
 					$parts[0] = Helpers::tagName($parts[0]);
 				}
@@ -340,7 +337,6 @@ final class Factory
 			$prop->setVisibility($getV === Visibility::Public ? null : $getV, $setV);
 		}
 
-		/** @var 'set'|'get' $type */
 		foreach ($from->getHooks() as $type => $hook) {
 			$params = $hook->getParameters();
 			if (

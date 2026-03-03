@@ -1,9 +1,11 @@
-<?php declare(strict_types=1);
+<?php
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
+
+declare(strict_types=1);
 
 namespace Nette\PhpGenerator;
 
@@ -26,9 +28,8 @@ class Printer
 	public bool $bracesOnNextLine = true;
 	public bool $singleParameterOnOneLine = false;
 	public bool $omitEmptyNamespaces = true;
-	public bool $declareOnOpenTag = false;
 	protected ?PhpNamespace $namespace = null;
-	protected Dumper $dumper;
+	protected ?Dumper $dumper;
 	private bool $resolveTypes = true;
 
 
@@ -145,7 +146,7 @@ class Printer
 		$this->namespace = $this->resolveTypes ? $namespace : null;
 		$class->validate();
 		$resolver = $this->namespace
-			? $this->namespace->simplifyType(...)
+			? $namespace->simplifyType(...)
 			: fn($s) => $s;
 
 		$traits = [];
@@ -280,17 +281,14 @@ class Printer
 			}
 		}
 
-		$strictTypes = $file->hasStrictTypes();
-		return '<?php' . ($strictTypes && $this->declareOnOpenTag ? ' declare(strict_types=1);' : '')
-			. "\n"
+		return "<?php\n"
 			. ($file->getComment() ? "\n" . $this->printDocComment($file) : '')
 			. "\n"
-			. ($strictTypes && !$this->declareOnOpenTag ? "declare(strict_types=1);\n\n" : '')
+			. ($file->hasStrictTypes() ? "declare(strict_types=1);\n\n" : '')
 			. implode("\n\n", $namespaces);
 	}
 
 
-	/** @param  PhpNamespace::Name*  $of */
 	protected function printUses(PhpNamespace $namespace, string $of = PhpNamespace::NameNormal): string
 	{
 		$prefix = [
@@ -427,7 +425,6 @@ class Printer
 	}
 
 
-	/** @param  PhpFile|ClassLike|GlobalFunction|Method|Property|Constant|Parameter|EnumCase|TraitUse|PropertyHook  $commentable */
 	protected function printDocComment(/*Traits\CommentAware*/ $commentable): string
 	{
 		$multiLine = $commentable instanceof GlobalFunction
@@ -446,7 +443,7 @@ class Printer
 	}
 
 
-	/** @param  list<Attribute>  $attrs */
+	/** @param  Attribute[]  $attrs */
 	protected function printAttributes(array $attrs, bool $inline = false): string
 	{
 		if (!$attrs) {

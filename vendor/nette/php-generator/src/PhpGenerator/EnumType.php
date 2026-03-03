@@ -1,9 +1,11 @@
-<?php declare(strict_types=1);
+<?php
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
+
+declare(strict_types=1);
 
 namespace Nette\PhpGenerator;
 
@@ -73,7 +75,7 @@ final class EnumType extends ClassLike
 
 	/**
 	 * Sets cases to enum
-	 * @param  list<EnumCase>  $cases
+	 * @param  EnumCase[]  $cases
 	 */
 	public function setCases(array $cases): static
 	{
@@ -87,7 +89,7 @@ final class EnumType extends ClassLike
 	}
 
 
-	/** @return array<string, EnumCase> */
+	/** @return EnumCase[] */
 	public function getCases(): array
 	{
 		return $this->cases;

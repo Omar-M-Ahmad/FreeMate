@@ -5,13 +5,12 @@ namespace App\Filament\Resources\Invoices\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class InvoicesTable
 {
@@ -73,6 +72,17 @@ class InvoicesTable
                 SelectFilter::make('client_id')
                     ->relationship('client', 'name')
                     ->label('Client'),
+            ])
+            ->headerActions([
+                ExportAction::make()
+                    ->label('Export to Excel')
+                    ->color('success')
+                    ->exports([
+                        ExcelExport::make()
+                            ->fromTable()
+                            ->withFilename(fn($resource) => 'Invoices-' . date('Y-m-d'))
+                            ->withWriterType(\Maatwebsite\Excel\Excel::XLSX),
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make(),

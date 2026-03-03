@@ -206,7 +206,7 @@ namespace Livewire\Features\SupportTesting {
         public function assertTableBulkActionDoesNotExist(string $name): static {}
 
         /**
-         * @deprecated Use `assertActionListInOrder()` instead.
+         * @deprecated Use `assertActionsExistInOrder()` instead.
          */
         public function assertTableBulkActionsExistInOrder(array $names): static {}
 

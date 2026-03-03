@@ -48,21 +48,16 @@ class RenderComponent extends Mechanism
 };
 [\$__name, \$__params] = \$__split($expression);
 
-\$__keyOuter = \$__key ?? null;
-
-\$__key = $key;
+\$key = $key;
 \$__componentSlots = $slots;
 
-\$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey($deterministicBladeKey, \$__key);
+\$key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey($deterministicBladeKey, \$key);
 
-\$__html = app('livewire')->mount(\$__name, \$__params, \$__key, \$__componentSlots);
+\$__html = app('livewire')->mount(\$__name, \$__params, \$key, \$__componentSlots);
 
 echo \$__html;
 
 unset(\$__html);
-unset(\$__key);
-\$__key = \$__keyOuter;
-unset(\$__keyOuter);
 unset(\$__name);
 unset(\$__params);
 unset(\$__componentSlots);

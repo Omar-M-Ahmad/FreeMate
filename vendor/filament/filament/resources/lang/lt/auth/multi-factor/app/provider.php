@@ -6,13 +6,13 @@ return [
 
         'actions' => [
 
-            'label' => 'Autentifikavimo programa',
+            'label' => 'Authenticator app',
 
-            'below_content' => 'Naudokite saugią programą, kad sugeneruotumėte laikiną kodą prisijungimui.',
+            'below_content' => 'Use a secure app to generate a temporary code for login verification.',
 
             'messages' => [
-                'enabled' => 'Įjungta',
-                'disabled' => 'Išjungta',
+                'enabled' => 'Enabled',
+                'disabled' => 'Disabled',
             ],
 
         ],
@@ -21,25 +21,25 @@ return [
 
     'login_form' => [
 
-        'label' => 'Naudokite kodą iš savo autentifikavimo programos',
+        'label' => 'Use a code from your authenticator app',
 
         'code' => [
 
-            'label' => 'Įveskite 6 skaitmenų kodą iš autentifikavimo programos',
+            'label' => 'Enter the 6-digit code from the authenticator app',
 
             'validation_attribute' => 'code',
 
             'actions' => [
 
                 'use_recovery_code' => [
-                    'label' => 'Arba naudokite atsarginį kodą',
+                    'label' => 'Use a recovery code instead',
                 ],
 
             ],
 
             'messages' => [
 
-                'invalid' => 'Įvestas kodas yra neteisingas.',
+                'invalid' => 'The code you entered is invalid.',
 
             ],
 
@@ -47,13 +47,13 @@ return [
 
         'recovery_code' => [
 
-            'label' => 'Arba įveskite atsarginį kodą',
+            'label' => 'Or, enter a recovery code',
 
             'validation_attribute' => 'recovery code',
 
             'messages' => [
 
-                'invalid' => 'Įvestas atsarginis kodas yra neteisingas.',
+                'invalid' => 'The recovery code you entered is invalid.',
 
             ],
 

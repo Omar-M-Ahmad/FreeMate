@@ -2,25 +2,25 @@
 
 return [
 
-    'label' => 'Regeneruoti atsarginius kodus',
+    'label' => 'Regenerate recovery codes',
 
     'modal' => [
 
-        'heading' => 'Regeneruoti autentifikavimo programos atsarginius kodus',
+        'heading' => 'Regenerate authenticator app recovery codes',
 
-        'description' => 'Jei praradote atsarginius kodus, galite juos regeneruoti čia. Jūsų seni atsarginiai kodai bus nedelsiant panaikinti.',
+        'description' => 'If you lose your recovery codes, you can regenerate them here. Your old recovery codes will be invalidated immediately.',
 
         'form' => [
 
             'code' => [
 
-                'label' => 'Įveskite 6 skaitmenų kodą iš autentifikavimo programos',
+                'label' => 'Enter the 6-digit code from the authenticator app',
 
                 'validation_attribute' => 'code',
 
                 'messages' => [
 
-                    'invalid' => 'Įvestas kodas yra neteisingas.',
+                    'invalid' => 'The code you entered is invalid.',
 
                 ],
 
@@ -28,7 +28,7 @@ return [
 
             'password' => [
 
-                'label' => 'Arba įveskite dabartinį slaptažodį',
+                'label' => 'Or, enter your current password',
 
                 'validation_attribute' => 'password',
 
@@ -39,7 +39,7 @@ return [
         'actions' => [
 
             'submit' => [
-                'label' => 'Regeneruoti atsarginius kodus',
+                'label' => 'Regenerate recovery codes',
             ],
 
         ],
@@ -49,7 +49,7 @@ return [
     'notifications' => [
 
         'regenerated' => [
-            'title' => 'Nauji autentifikavimo programos atsarginiai kodai buvo sugeneruoti',
+            'title' => 'New authenticator app recovery codes have been generated',
         ],
 
     ],
@@ -58,14 +58,14 @@ return [
 
         'modal' => [
 
-            'heading' => 'Nauji atsarginiai kodai',
+            'heading' => 'New recovery codes',
 
-            'description' => 'Prašome išsaugoti šiuos naujus atsarginius kodus saugioje vietoje. Jie bus rodomi tik vieną kartą, bet jums reikės jų, jei prarasite prieigą prie autentifikavimo programos:',
+            'description' => 'Please save the following recovery codes in a safe place. They will only be shown once, but you\'ll need them if you lose access to your authenticator app:',
 
             'actions' => [
 
                 'submit' => [
-                    'label' => 'Uždaryti',
+                    'label' => 'Close',
                 ],
 
             ],

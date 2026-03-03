@@ -2,33 +2,33 @@
 
 return [
 
-    'label' => 'Išjungti',
+    'label' => 'Turn off',
 
     'modal' => [
 
-        'heading' => 'Išjungti autentifikavimo programą',
+        'heading' => 'Disable authenticator app',
 
-        'description' => 'Ar tikrai norite sustabdyti autentifikavimo programos naudojimą? Išjungus šią funkciją, jūsų paskyrai bus pašalintas papildomas saugos lygis.',
+        'description' => 'Are you sure you want to stop using the authenticator app? Disabling this will remove an extra layer of security from your account.',
 
         'form' => [
 
             'code' => [
 
-                'label' => 'Įveskite 6 skaitmenų kodą iš autentifikavimo programos',
+                'label' => 'Enter the 6-digit code from the authenticator app',
 
                 'validation_attribute' => 'code',
 
                 'actions' => [
 
                     'use_recovery_code' => [
-                        'label' => 'Naudoti atsarginį kodą',
+                        'label' => 'Use a recovery code instead',
                     ],
 
                 ],
 
                 'messages' => [
 
-                    'invalid' => 'Įvestas kodas yra neteisingas.',
+                    'invalid' => 'The code you entered is invalid.',
 
                 ],
 
@@ -36,13 +36,13 @@ return [
 
             'recovery_code' => [
 
-                'label' => 'Arba įveskite atsarginį kodą',
+                'label' => 'Or, enter a recovery code',
 
                 'validation_attribute' => 'recovery code',
 
                 'messages' => [
 
-                    'invalid' => 'Įvestas atsarginis kodas yra neteisingas.',
+                    'invalid' => 'The recovery code you entered is invalid.',
 
                 ],
 
@@ -53,7 +53,7 @@ return [
         'actions' => [
 
             'submit' => [
-                'label' => 'Išjungti autentifikavimo programą',
+                'label' => 'Disable authenticator app',
             ],
 
         ],
@@ -63,7 +63,7 @@ return [
     'notifications' => [
 
         'disabled' => [
-            'title' => 'Autentifikavimo programa išjungta',
+            'title' => 'Authenticator app has been disabled',
         ],
 
     ],

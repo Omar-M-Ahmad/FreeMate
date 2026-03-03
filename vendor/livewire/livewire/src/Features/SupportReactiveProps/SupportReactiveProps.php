@@ -24,23 +24,20 @@ class SupportReactiveProps extends ComponentHook
             static::$pendingChildParams[$id] = $params;
         });
 
-        // Fire updating*/updated* hooks after all hooks have hydrated
-        // Values are already set in BaseReactive::hydrate() so lifecycle hooks see fresh data
+        // Process queued reactive prop updates AFTER all hooks have hydrated
+        // This ensures SupportLifecycleHooks is initialized before we trigger updates
         after('hydrate', function ($component) {
             $id = $component->getId();
             $updates = static::$pendingUpdates[$id] ?? [];
             unset(static::$pendingUpdates[$id]);
 
             foreach ($updates as $update) {
-                ['property' => $property, 'oldValue' => $oldValue, 'value' => $value, 'setValue' => $setValue] = $update;
+                ['property' => $property, 'value' => $value, 'setValue' => $setValue] = $update;
 
-                // Temporarily restore old value so updating* hooks see the previous state
-                $setValue($oldValue);
-
-                // Trigger updating* hooks (they see the old value via $this->property)
+                // Trigger updating* hooks (they see the old value)
                 $finish = trigger('update', $component, $property, $value);
 
-                // Restore the new value for updated* hooks
+                // Set the new value on the component
                 $setValue($value);
 
                 // Trigger updated* hooks (they see the new value)
@@ -59,10 +56,9 @@ class SupportReactiveProps extends ComponentHook
         return $params[$name] ?? null;
     }
 
-    static function queueUpdate($id, $property, $oldValue, $value, $setValue) {
+    static function queueUpdate($id, $property, $value, $setValue) {
         static::$pendingUpdates[$id][] = [
             'property' => $property,
-            'oldValue' => $oldValue,
             'value' => $value,
             'setValue' => $setValue,
         ];

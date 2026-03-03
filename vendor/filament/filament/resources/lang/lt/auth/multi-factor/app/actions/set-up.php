@@ -2,39 +2,39 @@
 
 return [
 
-    'label' => 'Įgalinti',
+    'label' => 'Set up',
 
     'modal' => [
 
-        'heading' => 'Įgalinti autentifikavimo programą',
+        'heading' => 'Set up authenticator app',
 
         'description' => <<<'BLADE'
-            Jums reikės programos tokios kaip Google Authenticator (<x-filament::link href="https://itunes.apple.com/us/app/google-authenticator/id388497605" target="_blank">iOS</x-filament::link>, <x-filament::link href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank">Android</x-filament::link>) norint užbaigti šį procesą.
+            You'll need an app like Google Authenticator (<x-filament::link href="https://itunes.apple.com/us/app/google-authenticator/id388497605" target="_blank">iOS</x-filament::link>, <x-filament::link href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank">Android</x-filament::link>) to complete this process.
             BLADE,
 
         'content' => [
 
             'qr_code' => [
 
-                'instruction' => 'Nuskaitykite šį QR kodą naudodami autentifikavimo programą:',
+                'instruction' => 'Scan this QR code with your authenticator app:',
 
-                'alt' => 'QR kodas, kurį reikia nuskaityti naudojant autentifikavimo programą',
+                'alt' => 'QR code to scan with an authenticator app',
 
             ],
 
             'text_code' => [
 
-                'instruction' => 'Arba įveskite šį kodą rankiniu būdu:',
+                'instruction' => 'Or enter this code manually:',
 
                 'messages' => [
-                    'copied' => 'Nukopijuota',
+                    'copied' => 'Copied',
                 ],
 
             ],
 
             'recovery_codes' => [
 
-                'instruction' => 'Prašome išsaugoti šiuos atsarginius kodus saugioje vietoje. Jie bus rodomi tik vieną kartą, bet jums reikės jų, jei prarasite prieigą prie autentifikavimo programos:',
+                'instruction' => 'Please save the following recovery codes in a safe place. They will only be shown once, but you\'ll need them if you lose access to your authenticator app:',
 
             ],
 
@@ -44,15 +44,15 @@ return [
 
             'code' => [
 
-                'label' => 'Įveskite 6 skaitmenų kodą iš autentifikavimo programos',
+                'label' => 'Enter the 6-digit code from the authenticator app',
 
                 'validation_attribute' => 'code',
 
-                'below_content' => 'Jums reikės įvesti 6 skaitmenų kodą iš savo autentifikavimo programos kaskart, kai prisijungsite arba atliksite jautrius veiksmus.',
+                'below_content' => 'You will need to enter the 6-digit code from your authenticator app each time you sign in or perform sensitive actions.',
 
                 'messages' => [
 
-                    'invalid' => 'Įvestas kodas yra neteisingas.',
+                    'invalid' => 'The code you entered is invalid.',
 
                 ],
 
@@ -63,7 +63,7 @@ return [
         'actions' => [
 
             'submit' => [
-                'label' => 'Įgalinti autentifikavimo programą',
+                'label' => 'Enable authenticator app',
             ],
 
         ],
@@ -73,7 +73,7 @@ return [
     'notifications' => [
 
         'enabled' => [
-            'title' => 'Autentifikavimo programa įjungta',
+            'title' => 'Authenticator app has been enabled',
         ],
 
     ],

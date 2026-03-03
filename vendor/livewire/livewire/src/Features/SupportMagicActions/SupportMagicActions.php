@@ -15,7 +15,7 @@ class SupportMagicActions extends ComponentHook
         '$commit',
     ];
 
-    public static function provide()
+    public function boot()
     {
         on('call', function ($component, $method, $params, $componentContext, $returnEarly, $context) {
             if (! in_array($method, self::$magicActions)) {

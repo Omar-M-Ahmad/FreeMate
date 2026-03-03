@@ -149,8 +149,9 @@ trait HasBulkActions
                 });
 
             if (! $this->getTable()->checksIfRecordIsSelectable()) {
+                /** @phpstan-ignore-next-line */
                 return $records
-                    ->map(fn (array $record): string => $this->getTableRecordKey($record)) /** @phpstan-ignore method.notFound */
+                    ->map(fn (array $record): string => $this->getTableRecordKey($record))
                     ->values()
                     ->all();
             }
@@ -176,9 +177,10 @@ trait HasBulkActions
 
         if (! $this->getTable()->checksIfRecordIsSelectable()) {
             $records = $this->getTable()->selectsCurrentPageOnly() ?
+                /** @phpstan-ignore-next-line */
                 $this->getTableRecords()
                     ->filter(fn (Model $record): bool => $tableGrouping->getStringKey($record) === $group)
-                    ->pluck($query->getModel()->getKeyName()) : /** @phpstan-ignore method.notFound */
+                    ->pluck($query->getModel()->getKeyName()) :
                 $query->toBase()->pluck($query->getModel()->getQualifiedKeyName());
 
             return $records
